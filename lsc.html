@@ -1,0 +1,3061 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LITTLE STREET CHEF — Pasar Senja (First-Person POV)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --vermilion: #D93829;
+      --cream: #FFF8EE;
+      --wood: #4A2C18;
+      --gold: #F5B841;
+      --indigo: #263859;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #1a1a2e;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--cream);
+      touch-action: none;
+    }
+    .font-display {
+      font-family: 'Fredoka', cursive, sans-serif;
+    }
+    #game-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Warm Japanese Matsuri Glass Panels */
+    .matsuri-panel {
+      background: linear-gradient(165deg, rgba(46, 26, 22, 0.92), rgba(28, 22, 42, 0.95));
+      border: 2px solid rgba(245, 184, 65, 0.42);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 248, 238, 0.16);
+      backdrop-filter: blur(10px);
+    }
+    .matsuri-pill {
+      background: linear-gradient(180deg, rgba(58, 33, 24, 0.92), rgba(34, 24, 44, 0.95));
+      border: 1.5px solid rgba(245, 184, 65, 0.45);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+    }
+    .matsuri-card {
+      background: linear-gradient(180deg, rgba(74, 44, 24, 0.72), rgba(38, 56, 89, 0.55));
+      border: 1.5px solid rgba(245, 184, 65, 0.3);
+      transition: transform 0.14s ease, border-color 0.2s ease;
+    }
+    .matsuri-card:active {
+      transform: scale(0.97);
+    }
+
+    /* Tactile Buttons */
+    .btn-vermilion {
+      background: linear-gradient(180deg, #ef4436 0%, #D93829 100%);
+      border: 2px solid #ffd8b8;
+      box-shadow: 0 5px 0 #8a1c12, 0 10px 22px rgba(217, 56, 41, 0.48);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .btn-vermilion:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-vermilion:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #8a1c12, 0 4px 10px rgba(217, 56, 41, 0.4);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #ffd166 0%, #F5B841 100%);
+      color: #2b1608;
+      border: 2px solid #fff3c4;
+      box-shadow: 0 4px 0 #9c6b12, 0 8px 18px rgba(245, 184, 65, 0.38);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-gold:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #9c6b12;
+    }
+    .btn-gold:disabled {
+      opacity: 0.45;
+      filter: grayscale(0.5);
+    }
+
+    .btn-indigo {
+      background: linear-gradient(180deg, #375180 0%, #263859 100%);
+      color: #FFF8EE;
+      border: 1.5px solid rgba(245, 184, 65, 0.45);
+      box-shadow: 0 4px 0 #162136;
+      transition: transform 0.1s ease;
+    }
+    .btn-indigo:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #162136;
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-bob { animation: floatBob 3s ease-in-out infinite; }
+
+    @keyframes popScale {
+      0% { transform: scale(0.75); opacity: 0; }
+      75% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in { animation: popScale 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes qualityBanner {
+      0% { transform: translate(-50%, -40%) scale(0.5); opacity: 0; }
+      20% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+      80% { transform: translate(-50%, -52%) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -65%) scale(0.95); opacity: 0; }
+    }
+    .quality-pop {
+      animation: qualityBanner 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 248, 238, 0.18);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #F5B841;
+      border: 2px solid #FFF8EE;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- Fullscreen Real-Time First-Person 3D Canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- 3D Projected World Overlay (Slot Progress Rings, Drag Trail, Customer Speech Bubble) -->
+  <div id="world-hud-layer" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+  <!-- Center Quality Stamp Overlay (PERFECT / GREAT / GOOD / FAILED) -->
+  <div id="quality-stamp-container" class="fixed inset-0 pointer-events-none z-30"></div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-stack" class="fixed top-20 left-1/2 -translate-x-1/2 z-40 pointer-events-none flex flex-col items-center gap-1.5 w-full max-w-sm px-4"></div>
+
+  <!-- ==================== MAIN MENU OVERLAY (Live 3D First-Person Preview Behind) ==================== -->
+  <div id="main-menu" class="fixed inset-0 z-30 flex flex-col justify-between p-4 sm:p-7 pointer-events-none bg-gradient-to-b from-[#161024]/65 via-transparent to-[#140d1d]/85">
+    <!-- Top Bar: Market Tag & Language Toggle -->
+    <div class="w-full max-w-4xl mx-auto flex items-center justify-between pointer-events-auto">
+      <div class="matsuri-pill px-3.5 py-1.5 rounded-full flex items-center gap-2">
+        <span class="text-base">🏮</span>
+        <span class="text-xs font-extrabold tracking-wider uppercase text-[#F5B841]">Pasar Senja • Matsuri POV</span>
+      </div>
+
+      <div class="matsuri-pill p-1 rounded-full flex items-center gap-1">
+        <button id="menu-lang-idn" onclick="setLanguage('IDN')" class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#F5B841] text-[#2b1608] shadow transition">
+          IDN
+        </button>
+        <button id="menu-lang-eng" onclick="setLanguage('ENG')" class="px-3 py-1 rounded-full text-xs font-extrabold text-[#FFF8EE]/80 hover:text-white transition">
+          ENG
+        </button>
+      </div>
+    </div>
+
+    <!-- Title Area (Positioned high so live sizzling 3D Takoyaki counter remains clearly visible in center!) -->
+    <div class="mt-2 sm:mt-4 flex flex-col items-center text-center pointer-events-auto animate-bob px-2">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#D93829]/95 border border-[#F5B841]/70 text-[#FFF8EE] text-[11px] sm:text-xs font-extrabold tracking-widest uppercase shadow-lg mb-2">
+        <span>👨‍🍳</span>
+        <span data-i18n="menu_tag">Pengalaman Memasak Orang Pertama</span>
+        <span>🔥</span>
+      </div>
+      <h1 class="font-display text-4xl sm:text-6xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-[#FFF8EE] via-[#ffd166] to-[#F5B841] drop-shadow-[0_6px_18px_rgba(0,0,0,0.9)]">
+        LITTLE STREET CHEF
+      </h1>
+      <p class="mt-1.5 text-xs sm:text-base font-semibold text-[#FFF8EE]/95 max-w-md drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]" data-i18n="menu_subtitle">
+        Berdiri di balik meja kayu Pasar Senja dan masak jajanan Jepang langsung dengan tanganmu!
+      </p>
+    </div>
+
+    <!-- Bottom Menu Actions -->
+    <div class="w-full max-w-md mx-auto flex flex-col gap-2.5 pointer-events-auto pb-1 sm:pb-3">
+      <button onclick="startGame()" class="btn-vermilion w-full py-3.5 sm:py-4 rounded-2xl font-display text-xl sm:text-2xl font-bold tracking-wide text-[#FFF8EE] flex items-center justify-center gap-2.5">
+        <span>🍳</span>
+        <span data-i18n="btn_play">MULAI MEMASAK</span>
+      </button>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="openModal('recipes-modal')" class="matsuri-pill hover:border-[#F5B841] py-2.5 px-2 rounded-2xl font-bold text-xs sm:text-sm text-[#FFF8EE] flex flex-col items-center justify-center gap-0.5">
+          <span class="text-lg">📖</span>
+          <span data-i18n="btn_recipes">Menu Resep</span>
+        </button>
+        <button onclick="openModal('settings-modal')" class="matsuri-pill hover:border-[#F5B841] py-2.5 px-2 rounded-2xl font-bold text-xs sm:text-sm text-[#FFF8EE] flex flex-col items-center justify-center gap-0.5">
+          <span class="text-lg">⚙️</span>
+          <span data-i18n="btn_settings">Pengaturan</span>
+        </button>
+        <button onclick="openModal('credits-modal')" class="matsuri-pill hover:border-[#F5B841] py-2.5 px-2 rounded-2xl font-bold text-xs sm:text-sm text-[#FFF8EE] flex flex-col items-center justify-center gap-0.5">
+          <span class="text-lg">🏮</span>
+          <span data-i18n="btn_credits">Kredit</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MINIMAL MOBILE-FIRST GAMEPLAY HUD ==================== -->
+  <div id="gameplay-hud" class="fixed inset-0 z-20 hidden flex-col justify-between pointer-events-none">
+    <!-- TOP BAR: Coins, Active Customer Order + Patience, Upgrades & Menu -->
+    <div class="w-full p-2.5 sm:p-4 flex items-center justify-between gap-2 pointer-events-auto">
+      <!-- Coins & Badge -->
+      <div class="matsuri-pill px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl flex items-center gap-2 shrink-0">
+        <span class="text-lg sm:text-xl">🪙</span>
+        <div>
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-[#F5B841] font-extrabold" data-i18n="hud_coins">Koin</div>
+          <div id="hud-coins" class="font-display text-sm sm:text-lg font-bold text-[#FFF8EE] leading-none">120</div>
+        </div>
+      </div>
+
+      <!-- Center Active Order Pill / Break Time Banner -->
+      <div id="hud-order-card" class="matsuri-pill px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl flex items-center gap-2.5 flex-1 max-w-xs sm:max-w-sm">
+        <div id="hud-order-icon" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#D93829]/30 border border-[#F5B841]/40 flex items-center justify-center text-xl sm:text-2xl shrink-0">
+          🐙
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-1">
+            <span id="hud-order-title" class="font-display text-xs sm:text-sm font-bold text-[#FFF8EE] truncate">Takoyaki ×1</span>
+            <span id="hud-order-reward" class="text-[11px] font-extrabold text-[#F5B841] shrink-0">+50🪙</span>
+          </div>
+          <!-- Patience Progress Bar -->
+          <div class="w-full h-2 bg-black/50 rounded-full overflow-hidden mt-1 border border-white/10">
+            <div id="hud-patience-bar" class="h-full bg-emerald-400 transition-all duration-150" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Utility Buttons -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openUpgradeModal()" class="btn-gold px-2.5 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm flex items-center gap-1" title="Upgrades">
+          <span>🏮</span>
+          <span class="hidden sm:inline" data-i18n="hud_upgrades">Upgrade</span>
+        </button>
+        <button onclick="openModal('recipes-modal')" class="matsuri-pill p-2 sm:p-2.5 rounded-2xl text-sm sm:text-base hover:border-[#F5B841]" title="Recipes">
+          📖
+        </button>
+        <button onclick="openModal('settings-modal')" class="matsuri-pill p-2 sm:p-2.5 rounded-2xl text-sm sm:text-base hover:border-[#F5B841]" title="Settings">
+          ⚙️
+        </button>
+      </div>
+    </div>
+
+    <!-- MIDDLE: 75%+ UNOBSTRUCTED FIRST-PERSON 3D COOKING VIEWPORT -->
+    <!-- (Timing Meter Overlay appears cleanly above the pan ONLY during timing steps) -->
+    <div id="timing-bar-overlay" class="hidden mx-auto w-64 sm:w-80 pointer-events-none">
+      <div class="matsuri-pill px-3 py-2 rounded-2xl">
+        <div id="timing-bar-label" class="text-center text-[11px] font-extrabold text-[#ffd166] mb-1 uppercase tracking-wider">
+          ZONA EMAS!
+        </div>
+        <div class="relative w-full h-4 bg-black/70 rounded-full overflow-hidden border border-[#F5B841]/50">
+          <div id="timing-sweet-zone" class="absolute top-0 bottom-0 bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500" style="left: 34%; width: 32%;"></div>
+          <div id="timing-needle" class="absolute top-0 bottom-0 w-2 bg-white shadow-[0_0_10px_#fff] -translate-x-1/2" style="left: 10%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM: Compact Contextual Instruction Pill + Accessible Fallback Action Button -->
+    <div class="w-full max-w-xl mx-auto p-2.5 sm:p-4 flex flex-col items-center gap-2 pointer-events-auto">
+      <div id="contextual-bar" class="matsuri-pill w-full px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="step-badge" class="px-2 py-0.5 rounded-lg bg-[#D93829] text-[#FFF8EE] font-display text-xs font-bold shrink-0">1/5</span>
+          <p id="step-instruction" class="text-xs sm:text-sm font-bold text-[#FFF8EE] leading-snug">
+            Seret teko adonan ke atas lubang cetakan takoyaki!
+          </p>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Accessible Contextual Action Button (for one-tap ease or assistive fallback) -->
+          <button id="fallback-action-btn" onclick="triggerContextualFallback()" class="btn-gold px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-extrabold whitespace-nowrap">
+            ✨ Lakukan
+          </button>
+          <!-- Reset / Discard Dish Button -->
+          <button onclick="resetCurrentDish()" class="btn-indigo px-2.5 py-1.5 sm:py-2 rounded-xl text-xs font-bold" title="Reset">
+            ↺
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. UPGRADES & STALL DECORATIONS MODAL -->
+  <div id="upgrades-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="matsuri-panel w-full max-w-lg rounded-3xl p-5 sm:p-6 pop-in max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-[#F5B841]/25">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🏮</span>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-[#ffd166]" data-i18n="upg_modal_title">Peralatan & Dekorasi Kedai</h2>
+        </div>
+        <button onclick="closeModal('upgrades-modal')" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="py-2 flex items-center justify-between text-xs sm:text-sm text-[#FFF8EE]/85">
+        <span data-i18n="upg_modal_sub">Tingkatkan alat masak & hias meja kedai Pasar Senja!</span>
+        <span class="font-display font-bold text-[#F5B841] text-base">🪙 <span id="upg-coins-display">120</span></span>
+      </div>
+      <div id="upgrades-list" class="mt-2 space-y-2.5 overflow-y-auto pr-1 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- 2. RECIPE BOOK & UPCOMING DISHES MODAL -->
+  <div id="recipes-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="matsuri-panel w-full max-w-lg rounded-3xl p-5 sm:p-6 pop-in max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-[#F5B841]/25">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">📖</span>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-[#ffd166]" data-i18n="rec_modal_title">Buku Resep Pasar Senja</h2>
+        </div>
+        <button onclick="closeModal('recipes-modal')" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <p class="text-xs text-[#FFF8EE]/75 mt-2" data-i18n="rec_modal_sub">
+        Resep terbuka otomatis muncul di pesanan pelanggan. Kamu juga bisa berlatih bebas!
+      </p>
+      <div id="recipes-list" class="mt-3 space-y-2.5 overflow-y-auto pr-1 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- 3. SETTINGS MODAL (Language, Music Volume, SFX Volume, Mute) -->
+  <div id="settings-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="matsuri-panel w-full max-w-md rounded-3xl p-5 sm:p-6 pop-in">
+      <div class="flex items-center justify-between pb-3 border-b border-[#F5B841]/25">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">⚙️</span>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-[#ffd166]" data-i18n="set_title">Pengaturan</h2>
+        </div>
+        <button onclick="closeModal('settings-modal')" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="mt-4 space-y-3.5">
+        <!-- Language Switcher -->
+        <div class="matsuri-card p-3.5 rounded-2xl flex items-center justify-between">
+          <div>
+            <div class="font-bold text-sm text-[#FFF8EE]" data-i18n="set_lang">Bahasa / Language</div>
+            <div class="text-xs text-[#FFF8EE]/70" data-i18n="set_lang_desc">Pilih bahasa antarmuka & resep</div>
+          </div>
+          <div class="flex items-center gap-1 bg-black/40 p-1 rounded-xl">
+            <button id="set-lang-idn" onclick="setLanguage('IDN')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#F5B841] text-[#2b1608]">IDN</button>
+            <button id="set-lang-eng" onclick="setLanguage('ENG')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-[#FFF8EE]">ENG</button>
+          </div>
+        </div>
+
+        <!-- Music Volume -->
+        <div class="matsuri-card p-3.5 rounded-2xl space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm text-[#FFF8EE]" data-i18n="set_music_vol">Volume Musik Festival</span>
+            <span id="music-vol-label" class="text-xs font-extrabold text-[#F5B841]">60%</span>
+          </div>
+          <input id="music-vol-slider" type="range" min="0" max="100" value="60" oninput="updateAudioVolumes()" class="w-full" />
+        </div>
+
+        <!-- Custom MP3 BGM Link -->
+        <div class="matsuri-card p-3.5 rounded-2xl space-y-2">
+          <div class="font-bold text-sm text-[#FFF8EE]" data-i18n="set_custom_bgm">Custom MP3 BGM Link</div>
+          <div class="text-xs text-[#FFF8EE]/70" data-i18n="set_custom_bgm_desc">Masukkan link direct file .mp3 musik favoritmu</div>
+          <div class="flex gap-2 mt-1">
+            <input id="custom-bgm-input" type="url" placeholder="https://example.com/song.mp3" class="flex-1 px-3 py-1.5 rounded-xl bg-black/50 border border-white/20 text-xs text-white outline-none focus:border-[#F5B841]" />
+            <button onclick="applyCustomBGM()" class="btn-gold px-3.5 py-1.5 rounded-xl text-xs font-extrabold shrink-0" data-i18n="btn_load_bgm">Muat</button>
+          </div>
+        </div>
+
+        <!-- SFX Volume -->
+        <div class="matsuri-card p-3.5 rounded-2xl space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm text-[#FFF8EE]" data-i18n="set_sfx_vol">Volume Efek Memasak</span>
+            <span id="sfx-vol-label" class="text-xs font-extrabold text-[#F5B841]">80%</span>
+          </div>
+          <input id="sfx-vol-slider" type="range" min="0" max="100" value="80" oninput="updateAudioVolumes()" class="w-full" />
+        </div>
+
+        <!-- Master Mute Toggle -->
+        <div class="matsuri-card p-3.5 rounded-2xl flex items-center justify-between">
+          <span class="font-bold text-sm text-[#FFF8EE]" data-i18n="set_mute">Bisukan Semua Suara</span>
+          <button id="set-mute-btn" onclick="toggleMuteAll()" class="btn-gold px-4 py-1.5 rounded-xl text-xs font-extrabold">
+            🔊 Aktif
+          </button>
+        </div>
+
+        <!-- Return to Main Menu (Shown when in gameplay) -->
+        <button id="btn-exit-menu" onclick="exitToMainMenu()" class="hidden w-full btn-vermilion py-3 rounded-2xl font-bold text-sm text-[#FFF8EE]">
+          <span data-i18n="btn_main_menu">Kembali ke Menu Utama</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. CREDITS MODAL -->
+  <div id="credits-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="matsuri-panel w-full max-w-md rounded-3xl p-6 pop-in text-center">
+      <div class="flex justify-end">
+        <button onclick="closeModal('credits-modal')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="text-4xl mb-2">🏮👨‍🍳🐙</div>
+      <h2 class="font-display text-2xl font-bold text-[#ffd166]">LITTLE STREET CHEF</h2>
+      <p class="text-xs uppercase tracking-widest text-[#F5B841] mt-1">Pasar Senja • First-Person POV Edition</p>
+      <p class="mt-4 text-sm text-[#FFF8EE]/90 leading-relaxed" data-i18n="credits_text">
+        Pengalaman memasak 3D sudut pandang orang pertama di pasar malam Jepang yang hangat. Dibuat dengan Three.js procedural textures dan Web Audio API synthesizer.
+      </p>
+      <div class="mt-5 pt-4 border-t border-[#F5B841]/20 text-xs text-[#FFF8EE]/70">
+        Selamat Memasak! • Happy Cooking!
+      </div>
+    </div>
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * LITTLE STREET CHEF — FIRST-PERSON POV COOKING SIMULATION ("PASAR SENJA")
+ * UPDATE 02: Customer Break Time & Expanded Urban City Background
+ * ============================================================================
+ */
+
+// ----------------------------------------------------------------------------
+// 1. BILINGUAL SYSTEM (Indonesian Default + English)
+// ----------------------------------------------------------------------------
+let currentLang = 'IDN';
+
+const I18N = {
+  IDN: {
+    menu_tag: "Pengalaman Memasak Orang Pertama",
+    menu_subtitle: "Berdiri di balik meja kayu Pasar Senja dan masak jajanan Jepang langsung dengan tanganmu!",
+    btn_play: "MULAI MEMASAK",
+    btn_recipes: "Menu Resep",
+    btn_settings: "Pengaturan",
+    btn_credits: "Kredit",
+    hud_coins: "Koin",
+    hud_upgrades: "Upgrade",
+    upg_modal_title: "Peralatan & Dekorasi Kedai",
+    upg_modal_sub: "Tingkatkan alat masak & hias meja kedai Pasar Senja!",
+    rec_modal_title: "Buku Resep Pasar Senja",
+    rec_modal_sub: "Resep terbuka otomatis muncul di pesanan pelanggan. Kamu juga bisa berlatih bebas!",
+    set_title: "Pengaturan",
+    set_lang: "Bahasa / Language",
+    set_lang_desc: "Pilih bahasa antarmuka & resep",
+    set_music_vol: "Volume Musik Festival",
+    set_custom_bgm: "Custom MP3 BGM Link",
+    set_custom_bgm_desc: "Masukkan link direct file .mp3 musik favoritmu",
+    btn_load_bgm: "Muat",
+    set_sfx_vol: "Volume Efek Memasak",
+    set_mute: "Bisukan Semua Suara",
+    btn_main_menu: "Kembali ke Menu Utama",
+    credits_text: "Pengalaman memasak 3D sudut pandang orang pertama di pasar malam Jepang yang hangat. Dibuat dengan Three.js procedural textures dan Web Audio API synthesizer.",
+    mute_off: "🔊 Aktif",
+    mute_on: "🔇 Bisu",
+    badge_unlocked: "Terbuka",
+    badge_upcoming: "Segera Hadir",
+    btn_practice: "Latihan",
+    btn_buy: "Beli",
+    btn_installed: "Terpasang",
+    // Customer, Break Time & Quality
+    cust_greeting: "Permisi! Satu {dish} hangat ya!",
+    cust_waiting: "Menunggu pelanggan...",
+    break_title: "Waktu Istirahat / Break Time",
+    break_desc: "Nikmati suasana Pasar Senja ({sec}s)...",
+    qual_PERFECT: "SEMPURNA! ✨",
+    qual_GREAT: "HEBAT! 🔥",
+    qual_GOOD: "LEZAT! 👍",
+    qual_FAILED: "GOSONG... 💦",
+    toast_earned: "+{coins} Koin diterima!",
+    toast_upgraded: "Upgrade terpasang di meja kedai!",
+    toast_no_coins: "Koin belum cukup!",
+    toast_reset: "Bahan dibersihkan, mulai ulang!",
+    toast_bgm_loaded: "Custom MP3 BGM berhasil dimuat!",
+    toast_bgm_error: "Gagal memuat link MP3!",
+    // Takoyaki Steps (1-5)
+    tako_1: "Seret teko adonan ke atas 6 lubang cetakan takoyaki!",
+    tako_btn_1: "🥣 Tuang Adonan",
+    tako_2: "Ketuk setiap lubang untuk memasukkan potongan gurita!",
+    tako_btn_2: "🐙 Isi Gurita",
+    tako_3: "Ketuk/usap bola takoyaki saat cincin menyentuh zona emas untuk membalik!",
+    tako_btn_3: "🥢 Balik Takoyaki",
+    tako_4: "Seret botol saus & mayones di atas takoyaki!",
+    tako_btn_4: "🥫 Beri Saus & Topping",
+    tako_5: "Ketuk atau seret takoyaki matang ke perahu kayu (Fune)!",
+    tako_btn_5: "🍽️ Sajikan!",
+    // Yakisoba Steps (1-6)
+    yaki_1: "Seret mie yakisoba ke atas wajan teppan panas!",
+    yaki_btn_1: "🍜 Taruh Mie",
+    yaki_2: "Seret irisan kol & wortel ke dalam wajan!",
+    yaki_btn_2: "🥬 Tambah Sayur",
+    yaki_3: "Seret botol saus yakisoba di atas mie!",
+    yaki_btn_3: "🫗 Tuang Saus",
+    yaki_4: "Usap bolak-balik di atas wajan untuk menumis mie!",
+    yaki_btn_4: "🥢 Aduk Tumisan",
+    yaki_5: "Ketuk atau usap ke atas saat jarum di ZONA EMAS untuk lempar wajan!",
+    yaki_btn_5: "🔥 Lempar Wajan!",
+    yaki_6: "Ketuk atau seret yakisoba harum ke piring saji!",
+    yaki_btn_6: "🍽️ Sajikan!",
+    // Taiyaki Steps (1-6)
+    tai_1: "Seret sendok adonan ke cetakan ikan Taiyaki!",
+    tai_btn_1: "🥣 Tuang Adonan",
+    tai_2: "Ketuk/seret pasta kacang merah manis (Anko) ke tengah adonan!",
+    tai_btn_2: "🫘 Isi Kacang Merah",
+    tai_3: "Ketuk atau usap ke bawah pada tutup cetakan untuk menutup!",
+    tai_btn_3: "🔒 Tutup Cetakan",
+    tai_4: "Usap menyamping pada cetakan besi untuk membalik panggangan!",
+    tai_btn_4: "🔄 Balik Cetakan",
+    tai_5: "Ketuk cetakan saat pengukur panas berada di ZONA EMAS untuk membuka!",
+    tai_btn_5: "🔓 Buka Cetakan!",
+    tai_6: "Ketuk atau seret Taiyaki keemasan ke kertas saji!",
+    tai_btn_6: "🍽️ Sajikan!",
+    timing_zone_label: "KETUK DI ZONA EMAS!",
+    // Dish Descriptions
+    desc_takoyaki: "Bola adonan gurih berisi gurita segar, dipanggang bulat dan disiram saus manis & mayones.",
+    desc_yakisoba: "Mie goreng Jepang yang ditumis dengan kol renyah, wortel, dan saus gurih khas Matsuri.",
+    desc_taiyaki: "Kue panggang berbentuk ikan renyah di luar dengan isian pasta kacang merah hangat.",
+    desc_dango: "Sate bola tepung beras kenyal panggang dengan glasir kecap manis (Segera Hadir).",
+    desc_karaage: "Potongan ayam goreng renyah khas Jepang dalam wadah kertas hangat (Segera Hadir).",
+    desc_kakigori: "Es serut lembut dengan sirup buah warna-warni penyegar malam (Segera Hadir).",
+    // Upgrades & Decorations
+    upg_copper_name: "Loyang Takoyaki Tembaga",
+    upg_copper_desc: "Memanaskan merata & memperlebar zona emas membalik takoyaki.",
+    upg_teppan_name: "Wajan Teppan Baja Tebal",
+    upg_teppan_desc: "Menumis yakisoba lebih cepat & memperlebar zona lempar wajan.",
+    upg_tai_iron_name: "Cetakan Taiyaki Besi Ganda",
+    upg_tai_iron_desc: "Memanggang Taiyaki keemasan lebih cepat dengan zona sempurna lebar.",
+    dec_lanterns_name: "Lampion Festival Merah",
+    dec_lanterns_desc: "Lampion hangat menggantung di atas meja (+15% koin setiap pesanan).",
+    dec_neko_name: "Patung Maneki-Neko Emas",
+    dec_neko_desc: "Kucing keberuntungan di sudut meja (+20% kesabaran pelanggan).",
+    dec_bamboo_name: "Tanaman Bambu & Noren Indigo",
+    dec_bamboo_desc: "Hiasan bambu mini & tirai indigo tradisional (+15 koin bonus kualitas)."
+  },
+  ENG: {
+    menu_tag: "First-Person Cooking Experience",
+    menu_subtitle: "Stand behind a warm wooden Pasar Senja counter and cook Japanese street food hands-on!",
+    btn_play: "START COOKING",
+    btn_recipes: "Recipe Book",
+    btn_settings: "Settings",
+    btn_credits: "Credits",
+    hud_coins: "Coins",
+    hud_upgrades: "Upgrades",
+    upg_modal_title: "Equipment & Stall Decor",
+    upg_modal_sub: "Upgrade cooking tools & decorate your Pasar Senja counter!",
+    rec_modal_title: "Pasar Senja Recipe Book",
+    rec_modal_sub: "Unlocked recipes appear in customer orders. Tap Practice anytime!",
+    set_title: "Settings",
+    set_lang: "Language / Bahasa",
+    set_lang_desc: "Switch interface & recipe language",
+    set_music_vol: "Festival Music Volume",
+    set_custom_bgm: "Custom MP3 BGM Link",
+    set_custom_bgm_desc: "Paste a direct .mp3 music link here",
+    btn_load_bgm: "Load",
+    set_sfx_vol: "Cooking SFX Volume",
+    set_mute: "Mute All Audio",
+    btn_main_menu: "Return to Main Menu",
+    credits_text: "A cozy first-person 3D cooking experience set in a Japanese night market. Crafted with Three.js procedural textures and Web Audio API synthesis.",
+    mute_off: "🔊 Active",
+    mute_on: "🔇 Muted",
+    badge_unlocked: "Unlocked",
+    badge_upcoming: "Coming Soon",
+    btn_practice: "Practice",
+    btn_buy: "Buy",
+    btn_installed: "Installed",
+    // Customer, Break Time & Quality
+    cust_greeting: "Excuse me! One hot {dish} please!",
+    cust_waiting: "Waiting for customer...",
+    break_title: "Enjoy Your Break!",
+    break_desc: "Relax & observe the street ({sec}s)...",
+    qual_PERFECT: "PERFECT! ✨",
+    qual_GREAT: "GREAT! 🔥",
+    qual_GOOD: "GOOD! 👍",
+    qual_FAILED: "OVERCOOKED... 💦",
+    toast_earned: "+{coins} Coins earned!",
+    toast_upgraded: "Upgrade installed on your counter!",
+    toast_no_coins: "Not enough coins!",
+    toast_reset: "Ingredients cleared, starting fresh!",
+    toast_bgm_loaded: "Custom MP3 BGM loaded successfully!",
+    toast_bgm_error: "Failed to load MP3 link!",
+    // Takoyaki Steps (1-5)
+    tako_1: "Drag the batter pitcher across the 6 circular takoyaki mold holes!",
+    tako_btn_1: "🥣 Pour Batter",
+    tako_2: "Tap each filled hole to drop fresh octopus pieces!",
+    tako_btn_2: "🐙 Add Octopus",
+    tako_3: "Tap/swipe each ball when its ring enters the golden zone to flip!",
+    tako_btn_3: "🥢 Flip Takoyaki",
+    tako_4: "Drag the sauce & mayo bottles across the golden takoyaki!",
+    tako_btn_4: "🥫 Drizzle Sauce",
+    tako_5: "Tap or drag the finished takoyaki into the wooden boat tray!",
+    tako_btn_5: "🍽️ Serve Dish!",
+    // Yakisoba Steps (1-6)
+    yaki_1: "Drag the noodle nest onto the hot flat teppan pan!",
+    yaki_btn_1: "🍜 Add Noodles",
+    yaki_2: "Drag chopped cabbage & carrots into the pan!",
+    yaki_btn_2: "🥬 Add Veggies",
+    yaki_3: "Drag the yakisoba sauce bottle over the noodles!",
+    yaki_btn_3: "🫗 Pour Sauce",
+    yaki_4: "Swipe back and forth across the pan to stir-fry!",
+    yaki_btn_4: "🥢 Stir-Fry",
+    yaki_5: "Tap or swipe upward when the needle hits the GOLD ZONE to toss!",
+    yaki_btn_5: "🔥 Pan Toss!",
+    yaki_6: "Tap or drag the steaming yakisoba onto the serving plate!",
+    yaki_btn_6: "🍽️ Serve Dish!",
+    // Taiyaki Steps (1-6)
+    tai_1: "Drag the batter ladle into the fish-shaped Taiyaki mold!",
+    tai_btn_1: "🥣 Pour Batter",
+    tai_2: "Tap/drag sweet red bean paste (Anko) onto the center!",
+    tai_btn_2: "🫘 Add Red Bean",
+    tai_3: "Tap or swipe down on the top iron lid to close the mold!",
+    tai_btn_3: "🔒 Close Mold",
+    tai_4: "Swipe sideways across the iron press to flip it over!",
+    tai_btn_4: "🔄 Flip Press",
+    tai_5: "Tap the mold when the heat gauge hits the GOLD ZONE to open!",
+    tai_btn_5: "🔓 Open Mold!",
+    tai_6: "Tap or drag the golden Taiyaki onto the serving sleeve!",
+    tai_btn_6: "🍽️ Serve Dish!",
+    timing_zone_label: "TAP IN GOLD ZONE!",
+    // Dish Descriptions
+    desc_takoyaki: "Savory round octopus balls seared crisp and drizzled with rich sauce & mayo.",
+    desc_yakisoba: "Japanese stir-fried noodles tossed with crisp cabbage, carrots, and tangy sauce.",
+    desc_taiyaki: "Crisp golden fish-shaped pastry filled with warm sweet red bean paste.",
+    desc_dango: "Chewy skewered rice dumplings glazed with sweet soy sauce (Coming Soon).",
+    desc_karaage: "Crispy Japanese fried chicken bites in a warm paper cup (Coming Soon).",
+    desc_kakigori: "Fluffy shaved ice dessert drizzled with colorful festival syrups (Coming Soon).",
+    // Upgrades & Decorations
+    upg_copper_name: "Copper Takoyaki Pan",
+    upg_copper_desc: "Even heat distribution & wider golden flip zone for Takoyaki.",
+    upg_teppan_name: "Heavy Steel Teppan Grill",
+    upg_teppan_desc: "Faster stir-frying & wider golden sweet spot for Yakisoba toss.",
+    upg_tai_iron_name: "Double-Sided Cast Iron Press",
+    upg_tai_iron_desc: "Bakes golden Taiyaki faster with a generous perfect timing zone.",
+    dec_lanterns_name: "Festive Vermilion Lanterns",
+    dec_lanterns_desc: "Warm glowing lanterns above your stall (+15% coin rewards).",
+    dec_neko_name: "Golden Maneki-Neko Cat",
+    dec_neko_desc: "Lucky waving cat on your counter (+20% customer patience).",
+    dec_bamboo_name: "Mini Bamboo & Indigo Noren",
+    dec_bamboo_desc: "Traditional festival decor (+15 bonus coins on GREAT/PERFECT)."
+  }
+};
+
+function t(key) {
+  return (I18N[currentLang] && I18N[currentLang][key]) || key;
+}
+
+function setLanguage(lang) {
+  currentLang = lang;
+  const isIDN = lang === 'IDN';
+  ['menu-lang-idn', 'set-lang-idn'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = isIDN
+      ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-[#F5B841] text-[#2b1608] shadow transition'
+      : 'px-3 py-1 rounded-full text-xs font-extrabold text-[#FFF8EE]/80 hover:text-white transition';
+  });
+  ['menu-lang-eng', 'set-lang-eng'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = !isIDN
+      ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-[#F5B841] text-[#2b1608] shadow transition'
+      : 'px-3 py-1 rounded-full text-xs font-extrabold text-[#FFF8EE]/80 hover:text-white transition';
+  });
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.getAttribute('data-i18n'));
+  });
+
+  updateAudioUI();
+  updateOrderHUD();
+  updateContextualUI();
+  renderRecipesModal();
+  renderUpgradesModal();
+}
+
+// ----------------------------------------------------------------------------
+// 2. PROCEDURAL WEB AUDIO SYNTHESIZER (Festival Music + Cooking Sizzle/SFX)
+// ----------------------------------------------------------------------------
+class MatsuriSoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.musicVol = 0.6;
+    this.sfxVol = 0.8;
+    this.muted = false;
+    this.musicStarted = false;
+    this.beat = 0;
+    this.sizzleNode = null;
+    this.sizzleGain = null;
+    this.customAudio = null;
+    this.usingCustomBGM = false;
+    // Japanese Yo Pentatonic Scale (D4, E4, G4, A4, B4, D5, E5)
+    this.scale = [293.66, 329.63, 392.00, 440.00, 493.88, 587.33, 659.25];
+    this.melody = [0, 2, 3, 5, 3, 2, 0, 2, 3, 5, 6, 5, 3, 2, 1, 0];
+  }
+
+  ensureContext() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AC();
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  setCustomBGM(url) {
+    if (!url) return;
+    try {
+      if (this.customAudio) {
+        this.customAudio.pause();
+        this.customAudio = null;
+      }
+      this.customAudio = new Audio(url);
+      this.customAudio.loop = true;
+      this.customAudio.volume = this.muted ? 0 : this.musicVol;
+      this.customAudio.play().then(() => {
+        this.usingCustomBGM = true;
+        showToast(t('toast_bgm_loaded'));
+      }).catch(err => {
+        console.warn("Custom BGM play error:", err);
+        showToast(t('toast_bgm_error'));
+      });
+    } catch (e) {
+      showToast(t('toast_bgm_error'));
+    }
+  }
+
+  startBackgroundMusic() {
+    this.ensureContext();
+    if (this.musicStarted) return;
+    this.musicStarted = true;
+
+    if (this.customAudio && this.usingCustomBGM) {
+      this.customAudio.play().catch(() => {});
+    }
+
+    setInterval(() => {
+      if (this.muted || this.musicVol <= 0.01) return;
+      if (this.usingCustomBGM) {
+        if (this.customAudio) this.customAudio.volume = this.musicVol;
+        return;
+      }
+      if (gameState.mode !== 'playing' && gameState.mode !== 'customer_greet' && gameState.mode !== 'break_time') return;
+      const freq = this.scale[this.melody[this.beat % this.melody.length]];
+      this.playShamisenNote(freq, 0.07 * this.musicVol);
+      if (this.beat % 4 === 0) {
+        this.playTaikoPulse(88, 0.08 * this.musicVol);
+      }
+      this.beat++;
+    }, 500);
+  }
+
+  playShamisenNote(freq, vol) {
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(vol, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0008, now + 0.55);
+    osc.connect(g); g.connect(this.ctx.destination);
+    osc.start(now); osc.stop(now + 0.58);
+  }
+
+  playTaikoPulse(freq, vol) {
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
+    g.gain.setValueAtTime(vol, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc.connect(g); g.connect(this.ctx.destination);
+    osc.start(now); osc.stop(now + 0.2);
+  }
+
+  setSizzleActive(active) {
+    if (this.muted || this.sfxVol <= 0.01 || !active) {
+      if (this.sizzleGain && this.ctx) {
+        this.sizzleGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.08);
+      }
+      return;
+    }
+    this.ensureContext();
+    if (!this.sizzleNode) {
+      const len = this.ctx.sampleRate * 2;
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+      this.sizzleNode = this.ctx.createBufferSource();
+      this.sizzleNode.buffer = buf;
+      this.sizzleNode.loop = true;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 3200;
+      filter.Q.value = 1.4;
+
+      this.sizzleGain = this.ctx.createGain();
+      this.sizzleGain.gain.value = 0.0001;
+      this.sizzleNode.connect(filter);
+      filter.connect(this.sizzleGain);
+      this.sizzleGain.connect(this.ctx.destination);
+      this.sizzleNode.start();
+    }
+    this.sizzleGain.gain.setTargetAtTime(0.025 * this.sfxVol, this.ctx.currentTime, 0.1);
+  }
+
+  playSFX(type) {
+    if (this.muted || this.sfxVol <= 0.01) return;
+    this.ensureContext();
+    const now = this.ctx.currentTime;
+    const v = this.sfxVol;
+
+    if (type === 'tap') {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(580, now);
+      osc.frequency.exponentialRampToValueAtTime(860, now + 0.06);
+      g.gain.setValueAtTime(0.11 * v, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.connect(g); g.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.08);
+    } else if (type === 'pour') {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.linearRampToValueAtTime(360, now + 0.18);
+      g.gain.setValueAtTime(0.09 * v, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.connect(g); g.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.21);
+    } else if (type === 'flip') {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(740, now + 0.11);
+      g.gain.setValueAtTime(0.14 * v, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.connect(g); g.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.13);
+    } else if (type === 'whoosh') {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(180, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.22);
+      g.gain.setValueAtTime(0.14 * v, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.connect(g); g.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.26);
+    } else if (type === 'bell') {
+      [1046.5, 1318.5, 1567.98].forEach((f, idx) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now + idx * 0.065);
+        g.gain.setValueAtTime(0.12 * v, now + idx * 0.065);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.065 + 0.35);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now + idx * 0.065); osc.stop(now + idx * 0.065 + 0.36);
+      });
+    } else if (type === 'fail') {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(185, now);
+      osc.frequency.linearRampToValueAtTime(125, now + 0.22);
+      g.gain.setValueAtTime(0.09 * v, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.connect(g); g.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.25);
+    }
+  }
+}
+
+const sound = new MatsuriSoundEngine();
+
+function updateAudioVolumes() {
+  const mSlider = document.getElementById('music-vol-slider');
+  const sSlider = document.getElementById('sfx-vol-slider');
+  if (mSlider) {
+    sound.musicVol = mSlider.value / 100;
+    if (sound.customAudio) sound.customAudio.volume = sound.muted ? 0 : sound.musicVol;
+    document.getElementById('music-vol-label').textContent = `${mSlider.value}%`;
+  }
+  if (sSlider) {
+    sound.sfxVol = sSlider.value / 100;
+    document.getElementById('sfx-vol-label').textContent = `${sSlider.value}%`;
+  }
+}
+
+function applyCustomBGM() {
+  const input = document.getElementById('custom-bgm-input');
+  if (input && input.value.trim()) {
+    sound.setCustomBGM(input.value.trim());
+  }
+}
+
+function toggleMuteAll() {
+  sound.muted = !sound.muted;
+  if (sound.muted) {
+    sound.setSizzleActive(false);
+    if (sound.customAudio) sound.customAudio.volume = 0;
+  } else {
+    sound.playSFX('tap');
+    if (sound.customAudio) sound.customAudio.volume = sound.musicVol;
+  }
+  updateAudioUI();
+}
+
+function updateAudioUI() {
+  const btn = document.getElementById('set-mute-btn');
+  if (btn) btn.textContent = sound.muted ? t('mute_on') : t('mute_off');
+}
+
+// ----------------------------------------------------------------------------
+// 3. PROCEDURAL CANVAS TEXTURES (Wood Grain, Cast Iron, Batter, Food Crust)
+// ----------------------------------------------------------------------------
+function makeCanvasTexture(width, height, drawFn, repeatX = 1, repeatY = 1) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  drawFn(ctx, width, height);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeatX, repeatY);
+  return tex;
+}
+
+const TEX = {
+  woodCounter: null,
+  castIron: null,
+  goldenCrust: null,
+  noodleTex: null,
+  lanternPaper: null
+};
+
+function initProceduralTextures() {
+  // Warm Japanese Hinoki / Cedar Wood Grain
+  TEX.woodCounter = makeCanvasTexture(512, 512, (ctx, w, h) => {
+    ctx.fillStyle = '#5c361e';
+    ctx.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 4) {
+      const shade = Math.sin(y * 0.05) * 14 + (Math.random() - 0.5) * 10;
+      ctx.fillStyle = `rgb(${92 + shade}, ${54 + shade * 0.6}, ${30 + shade * 0.4})`;
+      ctx.fillRect(0, y, w, 3);
+    }
+    // Subtle plank seams
+    ctx.fillStyle = 'rgba(28, 14, 6, 0.45)';
+    [128, 256, 384].forEach(py => ctx.fillRect(0, py, w, 3));
+  }, 2, 2);
+
+  // Speckled Cast Iron Grill Texture
+  TEX.castIron = makeCanvasTexture(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#25262b';
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1600; i++) {
+      const x = Math.random() * w;
+      const y = Math.random() * h;
+      ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.22)';
+      ctx.fillRect(x, y, 2, 2);
+    }
+  }, 2, 2);
+
+  // Golden Crispy Batter / Taiyaki Scale Texture
+  TEX.goldenCrust = makeCanvasTexture(256, 256, (ctx, w, h) => {
+    const grad = ctx.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, w * 0.6);
+    grad.addColorStop(0, '#f7b749');
+    grad.addColorStop(0.7, '#d97a22');
+    grad.addColorStop(1, '#a84d12');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(120, 48, 10, 0.28)';
+    ctx.lineWidth = 3;
+    for (let y = 16; y < h; y += 28) {
+      for (let x = 16; x < w; x += 28) {
+        ctx.beginPath();
+        ctx.arc(x, y, 12, 0, Math.PI);
+        ctx.stroke();
+      }
+    }
+  });
+
+  // Wavy Yakisoba Noodle Texture
+  TEX.noodleTex = makeCanvasTexture(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#f2c94c';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#d49a2a';
+    ctx.lineWidth = 5;
+    for (let i = 0; i < 36; i++) {
+      ctx.beginPath();
+      const y0 = (i / 36) * h;
+      ctx.moveTo(0, y0);
+      for (let x = 0; x <= w; x += 32) {
+        ctx.lineTo(x, y0 + Math.sin(x * 0.08 + i) * 8);
+      }
+      ctx.stroke();
+    }
+  });
+
+  // Paper Lantern Ribbed Texture
+  TEX.lanternPaper = makeCanvasTexture(128, 128, (ctx, w, h) => {
+    ctx.fillStyle = '#D93829';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(40, 10, 10, 0.25)';
+    for (let y = 0; y < h; y += 16) {
+      ctx.fillRect(0, y, w, 2);
+    }
+  });
+}
+
+// ----------------------------------------------------------------------------
+// 4. GAME STATE, RECIPES & UPGRADES DATA
+// ----------------------------------------------------------------------------
+const RECIPES = [
+  { id: 'takoyaki', name: 'Takoyaki', icon: '🐙', baseCoins: 60, unlocked: true, descKey: 'desc_takoyaki' },
+  { id: 'yakisoba', name: 'Yakisoba', icon: '🍜', baseCoins: 70, unlocked: true, descKey: 'desc_yakisoba' },
+  { id: 'taiyaki',  name: 'Taiyaki',  icon: '🐟', baseCoins: 55, unlocked: true, descKey: 'desc_taiyaki' },
+  { id: 'dango',    name: 'Dango',    icon: '🍡', baseCoins: 45, unlocked: false, descKey: 'desc_dango' },
+  { id: 'karaage',  name: 'Karaage',  icon: '🍗', baseCoins: 75, unlocked: false, descKey: 'desc_karaage' },
+  { id: 'kakigori', name: 'Kakigori', icon: '🍧', baseCoins: 45, unlocked: false, descKey: 'desc_kakigori' }
+];
+
+const UPGRADES = [
+  { id: 'copper_pan', nameKey: 'upg_copper_name', descKey: 'upg_copper_desc', icon: '🐙', cost: 110 },
+  { id: 'steel_teppan', nameKey: 'upg_teppan_name', descKey: 'upg_teppan_desc', icon: '🍜', cost: 130 },
+  { id: 'cast_taiyaki', nameKey: 'upg_tai_iron_name', descKey: 'upg_tai_iron_desc', icon: '🐟', cost: 120 },
+  { id: 'lanterns', nameKey: 'dec_lanterns_name', descKey: 'dec_lanterns_desc', icon: '🏮', cost: 140 },
+  { id: 'neko', nameKey: 'dec_neko_name', descKey: 'dec_neko_desc', icon: '🐱', cost: 160 },
+  { id: 'bamboo', nameKey: 'dec_bamboo_name', descKey: 'dec_bamboo_desc', icon: '🎋', cost: 180 }
+];
+
+const gameState = {
+  mode: 'menu', // 'menu' | 'customer_greet' | 'playing' | 'serving_anim' | 'break_time'
+  coins: 120,
+  ordersCompleted: 0,
+  activeDish: 'takoyaki',
+  orderQty: 1,
+  patience: 65,
+  maxPatience: 65,
+  greetTimer: 0,
+  serveTimer: 0,
+  breakTimer: 0,
+  qualityScore: 100,
+  upgrades: {
+    copper_pan: false,
+    steel_teppan: false,
+    cast_taiyaki: false,
+    lanterns: false,
+    neko: false,
+    bamboo: false
+  },
+  // Per-recipe step state
+  tako: {
+    step: 1, // 1: pour batter, 2: add octopus, 3: cook & flip (2 flips per ball), 4: drizzle sauce/mayo, 5: plate to boat
+    slots: Array.from({ length: 6 }, () => ({
+      hasBatter: false,
+      hasOctopus: false,
+      cook: 0,      // 0..1 per stage
+      flips: 0,     // 0: raw puddle, 1: half-sphere turned, 2: golden-brown ball
+      hasSauce: false
+    })),
+    sauceSwipeProgress: 0
+  },
+  yaki: {
+    step: 1, // 1: drag noodles, 2: drag veggies, 3: pour sauce, 4: swipe stir-fry, 5: timing pan toss, 6: plate
+    stirProgress: 0,
+    tossPhase: 0,
+    tossAnimating: 0
+  },
+  tai: {
+    step: 1, // 1: pour batter, 2: add red bean filling, 3: close mold lid, 4: swipe to flip press, 5: timing open mold, 6: plate
+    flipped: false,
+    flipAnim: 0,
+    lidClosed: false,
+    bakeTimer: 0
+  }
+};
+
+// ----------------------------------------------------------------------------
+// 5. THREE.JS FIRST-PERSON POV SCENE, HANDS, COUNTER & COOKING PROPS
+// ----------------------------------------------------------------------------
+let scene, camera, renderer;
+let clock = new THREE.Clock();
+let raycaster = new THREE.Raycaster();
+let pointerNDC = new THREE.Vector2(0, 0);
+let pointerWorldOnCounter = new THREE.Vector3(0, 1.05, 0);
+let isPointerDown = false;
+let dragStartNDC = new THREE.Vector2();
+let lastPointerNDC = new THREE.Vector2();
+let draggedPropType = null;
+
+// Camera states
+const CAM_COOKING = {
+  pos: new THREE.Vector3(0, 2.28, 1.32),
+  look: new THREE.Vector3(0, 0.96, -0.18)
+};
+const CAM_CUSTOMER = {
+  pos: new THREE.Vector3(0, 1.88, 1.48),
+  look: new THREE.Vector3(0, 1.48, -1.55)
+};
+const CAM_BREAK = {
+  pos: new THREE.Vector3(0, 2.12, 1.40),
+  look: new THREE.Vector3(0, 1.35, -2.2)
+};
+const CAM_MENU = {
+  pos: new THREE.Vector3(0.28, 2.02, 1.45),
+  look: new THREE.Vector3(0, 1.08, -0.35)
+};
+let curCamPos = CAM_MENU.pos.clone();
+let curCamLook = CAM_MENU.look.clone();
+
+let leftHandGroup, rightHandGroup;
+let handActionBounce = 0;
+let activeStationRoot;
+let interactiveTargets = [];
+let stationMeshes = {};
+let customerCharacterGroup;
+let decorLanternsGroup, decorNekoGroup, decorBambooGroup;
+let swayingLanterns = [];
+let steamPuffs = [];
+let bgVisitors = [];
+let cityVehicles = [];
+let buildingWindows = [];
+
+function init3D() {
+  initProceduralTextures();
+
+  const canvas = document.getElementById('game-canvas');
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x131024);
+  scene.fog = new THREE.FogExp2(0x1a1432, 0.035);
+
+  camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 70);
+  camera.position.copy(curCamPos);
+  camera.lookAt(curCamLook);
+
+  setupLights();
+  buildExpandedUrbanEnvironment();
+  buildFirstPersonCounter();
+  buildFirstPersonHands();
+  buildCustomerModel();
+  buildCounterDecorations();
+
+  activeStationRoot = new THREE.Group();
+  scene.add(activeStationRoot);
+
+  setupTakoyakiStation3D(true);
+
+  bindPointerEvents(canvas);
+  window.addEventListener('resize', onResize);
+}
+
+function setupLights() {
+  const hemi = new THREE.HemisphereLight(0xffdfbe, 0x1d1a38, 0.85);
+  scene.add(hemi);
+
+  const counterSpot = new THREE.SpotLight(0xffdfba, 1.6, 10, Math.PI * 0.36, 0.45, 1);
+  counterSpot.position.set(0.3, 3.6, 0.7);
+  counterSpot.target.position.set(0, 1.0, -0.1);
+  counterSpot.castShadow = true;
+  scene.add(counterSpot, counterSpot.target);
+
+  const marketGlow = new THREE.PointLight(0xff7b39, 1.8, 16);
+  marketGlow.position.set(0, 2.5, -3.2);
+  scene.add(marketGlow);
+}
+
+function matStandard(opts) {
+  return new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.65, metalness: 0.05 }, opts));
+}
+
+// ----------------------------------------------------------------------------
+// EXPANDED URBAN CITY BACKGROUND & ENVIRONMENT (Update 02)
+// ----------------------------------------------------------------------------
+function buildExpandedUrbanEnvironment() {
+  // 1. Street Sidewalk & Asphalt Road beyond the night market
+  const sidewalk = new THREE.Mesh(
+    new THREE.PlaneGeometry(50, 8),
+    matStandard({ color: 0x221d2b, roughness: 0.85 })
+  );
+  sidewalk.rotation.x = -Math.PI / 2;
+  sidewalk.position.set(0, -0.01, -5.5);
+  scene.add(sidewalk);
+
+  const road = new THREE.Mesh(
+    new THREE.PlaneGeometry(50, 10),
+    matStandard({ color: 0x14121c, roughness: 0.9 })
+  );
+  road.rotation.x = -Math.PI / 2;
+  road.position.set(0, -0.02, -11.5);
+  scene.add(road);
+
+  // Road Lane Divider Markings
+  for (let i = -6; i <= 6; i += 3.5) {
+    const stripe = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.8, 0.25),
+      matStandard({ color: 0xe2e8f0, roughness: 0.5 })
+    );
+    stripe.rotation.x = -Math.PI / 2;
+    stripe.position.set(i, -0.015, -11.5);
+    scene.add(stripe);
+  }
+
+  // 2. Low & Mid-Rise Japanese City Buildings in the Distance
+  const buildingConfigs = [
+    { x: -7.5, z: -18, w: 4.5, h: 7.5, d: 4.0, col: 0x231e33, roof: 0x161222 },
+    { x: -3.0, z: -20, w: 5.2, h: 10.5, d: 4.5, col: 0x1d182b, roof: 0x120f1a },
+    { x: 3.0,  z: -19, w: 4.8, h: 8.5, d: 4.2, col: 0x262038, roof: 0x181424 },
+    { x: 8.0,  z: -18, w: 5.0, h: 6.8, d: 4.0, col: 0x1f1a2e, roof: 0x14111f },
+    { x: -12.0, z: -17, w: 4.2, h: 5.5, d: 3.8, col: 0x28223b, roof: 0x1a1626 },
+    { x: 12.5, z: -17, w: 4.6, h: 6.2, d: 3.8, col: 0x221d30, roof: 0x161322 }
+  ];
+
+  buildingConfigs.forEach(b => {
+    const bGroup = new THREE.Group();
+    const box = new THREE.Mesh(
+      new THREE.BoxGeometry(b.w, b.h, b.d),
+      matStandard({ color: b.col, roughness: 0.8 })
+    );
+    box.position.y = b.h / 2;
+    box.castShadow = true;
+    bGroup.add(box);
+
+    // Storefront or rooftop trim
+    const trim = new THREE.Mesh(
+      new THREE.BoxGeometry(b.w + 0.3, 0.4, b.d + 0.3),
+      matStandard({ color: b.roof, roughness: 0.7 })
+    );
+    trim.position.y = b.h + 0.2;
+    bGroup.add(trim);
+
+    // Glowing Warm Windows on Building Facades
+    for (let wy = 1.4; wy < b.h - 1.2; wy += 1.6) {
+      for (let wx = -b.w / 2 + 0.8; wx <= b.w / 2 - 0.6; wx += 1.2) {
+        const isLit = Math.random() > 0.25;
+        const win = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.55, 0.75),
+          matStandard({
+            color: isLit ? 0xffdf88 : 0x111118,
+            emissive: isLit ? 0xffb74d : 0x000000,
+            emissiveIntensity: isLit ? 0.75 : 0
+          })
+        );
+        win.position.set(wx, wy, b.d / 2 + 0.02);
+        bGroup.add(win);
+        buildingWindows.push(win);
+      }
+    }
+
+    bGroup.position.set(b.x, 0, b.z);
+    scene.add(bGroup);
+  });
+
+  // 3. Japanese Street Lamps along the sidewalk
+  [-6.2, 6.2].forEach(lx => {
+    const pole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.08, 0.1, 4.2, 8),
+      matStandard({ color: 0x1c1726, metalness: 0.6 })
+    );
+    pole.position.set(lx, 2.1, -4.8);
+    const lampHead = new THREE.Mesh(
+      new THREE.SphereGeometry(0.24, 10, 10),
+      matStandard({ color: 0xffe082, emissive: 0xffb74d, emissiveIntensity: 0.9 })
+    );
+    lampHead.position.set(lx, 4.1, -4.8);
+    const light = new THREE.PointLight(0xffb74d, 1.2, 8);
+    light.position.set(lx, 3.9, -4.8);
+    scene.add(pole, lampHead, light);
+  });
+
+  // 4. Distant Vehicles moving along the city road
+  [-1.5, 3.2].forEach((vx, idx) => {
+    const car = new THREE.Group();
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(1.6, 0.65, 3.4),
+      matStandard({ color: idx === 0 ? 0x991b1b : 0x1e3a8a, roughness: 0.4 })
+    );
+    body.position.y = 0.4;
+    car.add(body);
+    car.position.set(vx, 0, -11.5);
+    scene.add(car);
+    cityVehicles.push({ mesh: car, speed: (idx === 0 ? 2.8 : -2.4), minX: -16, maxX: 16 });
+  });
+
+  // 5. Market Frames & Lanterns
+  const postMat = matStandard({ color: 0x3b2112, roughness: 0.8 });
+  [-1.75, 1.75].forEach(px => {
+    const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.4, 0.16), postMat);
+    pillar.position.set(px, 1.7, -0.78);
+    scene.add(pillar);
+  });
+
+  const topBeam = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.2, 0.2), postMat);
+  topBeam.position.set(0, 2.75, -0.78);
+  scene.add(topBeam);
+
+  const norenColors = [0xD93829, 0xFFF8EE, 0xD93829, 0xFFF8EE, 0xD93829];
+  for (let i = 0; i < 5; i++) {
+    const flap = new THREE.Mesh(
+      new THREE.BoxGeometry(0.64, 0.36, 0.03),
+      matStandard({ color: norenColors[i], roughness: 0.85 })
+    );
+    flap.position.set((i - 2) * 0.68, 2.48, -0.78);
+    scene.add(flap);
+  }
+
+  const lanternCoords = [
+    [-1.45, 2.25, -0.82, 0xD93829],
+    [1.45,  2.25, -0.82, 0xD93829],
+    [-2.8,  2.6,  -4.2,  0xF5B841],
+    [0.0,   2.9,  -4.8,  0xD93829],
+    [2.9,   2.5,  -4.4,  0xF5B841],
+    [-5.5,  2.8,  -6.5,  0xD93829],
+    [5.4,   2.7,  -6.2,  0xF5B841]
+  ];
+  lanternCoords.forEach(([lx, ly, lz, col], idx) => {
+    const l = createLantern(col);
+    l.position.set(lx, ly, lz);
+    scene.add(l);
+    swayingLanterns.push({ mesh: l, phase: idx * 1.1 });
+  });
+
+  for (let i = 0; i < 5; i++) {
+    const sil = new THREE.Group();
+    const silMat = matStandard({ color: 0x161224, roughness: 0.9 });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 0.95, 8), silMat);
+    body.position.y = 0.55;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), silMat);
+    head.position.y = 1.2;
+    sil.add(body, head);
+    sil.position.set(-6 + i * 3.0, 0, -4.8 - (i % 2) * 0.8);
+    scene.add(sil);
+    bgVisitors.push({ mesh: sil, dir: i % 2 === 0 ? 1 : -1, speed: 0.5 + i * 0.08 });
+  }
+}
+
+function createLantern(colorHex) {
+  const grp = new THREE.Group();
+  const body = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.16, 0.16, 0.36, 12),
+    matStandard({
+      color: colorHex,
+      map: colorHex === 0xD93829 ? TEX.lanternPaper : null,
+      emissive: colorHex,
+      emissiveIntensity: 0.65,
+      roughness: 0.45
+    })
+  );
+  const capMat = matStandard({ color: 0x1c1412 });
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.05, 10), capMat);
+  top.position.y = 0.19;
+  const bot = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.11, 0.05, 10), capMat);
+  bot.position.y = -0.19;
+  grp.add(body, top, bot);
+  return grp;
+}
+
+function buildFirstPersonCounter() {
+  const counterBody = new THREE.Mesh(
+    new THREE.BoxGeometry(3.8, 0.98, 1.65),
+    matStandard({ color: 0x4A2C18, roughness: 0.85 })
+  );
+  counterBody.position.set(0, 0.49, -0.05);
+  counterBody.receiveShadow = true;
+  scene.add(counterBody);
+
+  const counterTop = new THREE.Mesh(
+    new THREE.BoxGeometry(3.95, 0.08, 1.78),
+    matStandard({ map: TEX.woodCounter, roughness: 0.55 })
+  );
+  counterTop.position.set(0, 1.01, -0.05);
+  counterTop.receiveShadow = true;
+  scene.add(counterTop);
+
+  const frontLedge = new THREE.Mesh(
+    new THREE.BoxGeometry(3.95, 0.14, 0.16),
+    matStandard({ color: 0x3b2110, roughness: 0.7 })
+  );
+  frontLedge.position.set(0, 1.08, -0.86);
+  frontLedge.castShadow = true;
+  scene.add(frontLedge);
+}
+
+function buildFirstPersonHands() {
+  function makeHand(isRight) {
+    const hand = new THREE.Group();
+    const sleeve = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.085, 0.105, 0.34, 12),
+      matStandard({ color: 0x263859, roughness: 0.8 })
+    );
+    sleeve.rotation.x = Math.PI * 0.42;
+    sleeve.position.set(0, 0.04, 0.22);
+    hand.add(sleeve);
+
+    const trim = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.088, 0.088, 0.04, 12),
+      matStandard({ color: 0xFFF8EE })
+    );
+    trim.rotation.x = Math.PI * 0.42;
+    trim.position.set(0, 0.01, 0.06);
+    hand.add(trim);
+
+    const palm = new THREE.Mesh(
+      new THREE.SphereGeometry(0.085, 12, 10),
+      matStandard({ color: 0xffdfc4, roughness: 0.55 })
+    );
+    palm.scale.set(1.05, 0.68, 1.25);
+    palm.position.set(0, 0, -0.04);
+    palm.castShadow = true;
+    hand.add(palm);
+
+    const thumb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.036, 8, 8),
+      matStandard({ color: 0xffdfc4, roughness: 0.55 })
+    );
+    thumb.scale.set(1.3, 0.85, 0.9);
+    thumb.position.set(isRight ? -0.085 : 0.085, -0.01, -0.02);
+    hand.add(thumb);
+    return hand;
+  }
+
+  leftHandGroup = makeHand(false);
+  leftHandGroup.position.set(-0.52, 1.26, 0.48);
+  scene.add(leftHandGroup);
+
+  rightHandGroup = makeHand(true);
+  rightHandGroup.position.set(0.45, 1.28, 0.42);
+  scene.add(rightHandGroup);
+}
+
+function buildCustomerModel() {
+  customerCharacterGroup = new THREE.Group();
+  customerCharacterGroup.position.set(0, 0, -1.45);
+
+  const torso = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.26, 0.34, 0.95, 12),
+    matStandard({ color: 0x263859, roughness: 0.75 })
+  );
+  torso.position.y = 0.65;
+  customerCharacterGroup.add(torso);
+
+  const obi = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.28, 0.29, 0.18, 12),
+    matStandard({ color: 0xFFF8EE })
+  );
+  obi.position.y = 0.72;
+  customerCharacterGroup.add(obi);
+
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.3, 14, 12),
+    matStandard({ color: 0xffdfc4, roughness: 0.6 })
+  );
+  head.position.y = 1.38;
+  customerCharacterGroup.add(head);
+
+  const hair = new THREE.Mesh(
+    new THREE.SphereGeometry(0.315, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.56),
+    matStandard({ color: 0x1e1624, roughness: 0.8 })
+  );
+  hair.position.y = 1.4;
+  hair.rotation.x = -0.18;
+  customerCharacterGroup.add(hair);
+
+  const eyeMat = matStandard({ color: 0x141018, roughness: 0.2 });
+  [-0.1, 0.1].forEach(ex => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), eyeMat);
+    eye.position.set(ex, 1.37, 0.28);
+    customerCharacterGroup.add(eye);
+  });
+
+  const blushMat = matStandard({ color: 0xf472b6, roughness: 0.6 });
+  [-0.16, 0.16].forEach(bx => {
+    const blush = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), blushMat);
+    blush.scale.set(1.2, 0.6, 0.5);
+    blush.position.set(bx, 1.31, 0.27);
+    customerCharacterGroup.add(blush);
+  });
+
+  scene.add(customerCharacterGroup);
+}
+
+function buildCounterDecorations() {
+  decorLanternsGroup = new THREE.Group();
+  [-0.75, 0, 0.75].forEach((lx, i) => {
+    const l = createLantern(i === 1 ? 0xF5B841 : 0xD93829);
+    l.position.set(lx, 2.28, -0.72);
+    l.scale.setScalar(0.85);
+    decorLanternsGroup.add(l);
+    swayingLanterns.push({ mesh: l, phase: i * 1.4 });
+  });
+  decorLanternsGroup.visible = false;
+  scene.add(decorLanternsGroup);
+
+  decorNekoGroup = new THREE.Group();
+  decorNekoGroup.position.set(1.08, 1.05, -0.52);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.24, 12), matStandard({ color: 0xF5B841, roughness: 0.35, metalness: 0.3 }));
+  body.position.y = 0.12;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), matStandard({ color: 0xffd166, roughness: 0.35 }));
+  head.position.y = 0.29;
+  const paw = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.05), matStandard({ color: 0xF5B841 }));
+  paw.position.set(0.11, 0.33, 0.04);
+  decorNekoGroup.add(body, head, paw);
+  decorNekoGroup.visible = false;
+  scene.add(decorNekoGroup);
+
+  decorBambooGroup = new THREE.Group();
+  decorBambooGroup.position.set(-1.12, 1.05, -0.54);
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.1, 0.18, 10), matStandard({ color: 0x263859 }));
+  pot.position.y = 0.09;
+  decorBambooGroup.add(pot);
+  [-0.03, 0.03].forEach((bx, idx) => {
+    const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.025, 0.48 + idx * 0.12, 8), matStandard({ color: 0x4ade80 }));
+    stalk.position.set(bx, 0.32, 0);
+    decorBambooGroup.add(stalk);
+  });
+  decorBambooGroup.visible = false;
+  scene.add(decorBambooGroup);
+}
+
+function syncDecorationVisibility() {
+  decorLanternsGroup.visible = gameState.upgrades.lanterns;
+  decorNekoGroup.visible = gameState.upgrades.neko;
+  decorBambooGroup.visible = gameState.upgrades.bamboo;
+}
+
+function spawnSteam(x, y, z, colorHex = 0xffffff, count = 4) {
+  for (let i = 0; i < count; i++) {
+    const mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.045 + Math.random() * 0.03, 7, 7),
+      new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.72 })
+    );
+    mesh.position.set(x + (Math.random() - 0.5) * 0.25, y, z + (Math.random() - 0.5) * 0.22);
+    scene.add(mesh);
+    steamPuffs.push({
+      mesh,
+      vy: 0.45 + Math.random() * 0.3,
+      vx: (Math.random() - 0.5) * 0.15,
+      life: 0.85
+    });
+  }
+}
+
+// ----------------------------------------------------------------------------
+// 7. WORKSTATIONS (TAKOYAKI, YAKISOBA, TAIYAKI)
+// ----------------------------------------------------------------------------
+function clearStation3D() {
+  while (activeStationRoot.children.length > 0) {
+    activeStationRoot.remove(activeStationRoot.children[0]);
+  }
+  interactiveTargets = [];
+  stationMeshes = {};
+  draggedPropType = null;
+}
+
+function setupTakoyakiStation3D(isMenuPreview = false) {
+  clearStation3D();
+  const yBase = 1.05;
+
+  const panMat = gameState.upgrades.copper_pan
+    ? matStandard({ color: 0xd97736, metalness: 0.55, roughness: 0.32 })
+    : matStandard({ map: TEX.castIron, roughness: 0.48, metalness: 0.45 });
+
+  const pan = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.08, 0.54), panMat);
+  pan.position.set(0, yBase + 0.04, -0.06);
+  pan.castShadow = true;
+  pan.receiveShadow = true;
+  activeStationRoot.add(pan);
+
+  const slotCoords = [
+    [-0.22, -0.17], [0.0, -0.17], [0.22, -0.17],
+    [-0.22,  0.05], [0.0,  0.05], [0.22,  0.05]
+  ];
+
+  stationMeshes.takoSlots = [];
+  slotCoords.forEach(([sx, sz], idx) => {
+    const cavity = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.088, 0.082, 0.02, 16),
+      matStandard({ color: 0x141417, roughness: 0.4 })
+    );
+    cavity.position.set(sx, yBase + 0.082, sz);
+    cavity.userData = { type: 'tako_slot', index: idx };
+    activeStationRoot.add(cavity);
+    interactiveTargets.push(cavity);
+
+    const ball = new THREE.Mesh(
+      new THREE.SphereGeometry(0.085, 14, 12),
+      matStandard({ color: 0xFFF8EE, roughness: 0.65 })
+    );
+    ball.position.set(sx, yBase + 0.095, sz);
+    ball.visible = isMenuPreview;
+    ball.userData = { type: 'tako_slot', index: idx };
+    activeStationRoot.add(ball);
+    interactiveTargets.push(ball);
+
+    const octo = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.032, 0.036, 0.04, 8),
+      matStandard({ color: 0xf43f5e, roughness: 0.45 })
+    );
+    octo.position.set(sx, yBase + 0.11, sz);
+    octo.visible = false;
+    activeStationRoot.add(octo);
+
+    const sauceCap = new THREE.Mesh(
+      new THREE.SphereGeometry(0.072, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.48),
+      matStandard({ color: 0x451a03, roughness: 0.25 })
+    );
+    sauceCap.position.set(sx, yBase + 0.125, sz);
+    sauceCap.visible = isMenuPreview;
+    activeStationRoot.add(sauceCap);
+
+    stationMeshes.takoSlots.push({ cavity, ball, octo, sauceCap });
+  });
+
+  const pitcherGroup = new THREE.Group();
+  const pitcherBody = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.11, 0.09, 0.24, 14),
+    matStandard({ color: 0xFFF8EE, roughness: 0.4 })
+  );
+  pitcherBody.position.y = 0.12;
+  const batterInside = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.095, 0.095, 0.02, 12),
+    matStandard({ color: 0xfef08a })
+  );
+  batterInside.position.y = 0.22;
+  pitcherGroup.add(pitcherBody, batterInside);
+  pitcherGroup.position.set(-0.66, yBase, 0.12);
+  pitcherBody.userData = { type: 'batter_pitcher' };
+  activeStationRoot.add(pitcherGroup);
+  interactiveTargets.push(pitcherBody);
+  stationMeshes.batterPitcher = pitcherGroup;
+
+  const octoBowl = new THREE.Group();
+  const bowlMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.13, 0.08, 0.09, 14),
+    matStandard({ color: 0x263859, roughness: 0.4 })
+  );
+  bowlMesh.position.y = 0.045;
+  octoBowl.add(bowlMesh);
+  for (let i = 0; i < 5; i++) {
+    const piece = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), matStandard({ color: 0xf43f5e }));
+    piece.position.set(Math.cos(i * 1.2) * 0.05, 0.09, Math.sin(i * 1.2) * 0.05);
+    octoBowl.add(piece);
+  }
+  octoBowl.position.set(-0.68, yBase, -0.24);
+  bowlMesh.userData = { type: 'octopus_bowl' };
+  activeStationRoot.add(octoBowl);
+  interactiveTargets.push(bowlMesh);
+  stationMeshes.octoBowl = octoBowl;
+
+  const sauceBottle = new THREE.Group();
+  const bottleBody = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.065, 0.065, 0.22, 12),
+    matStandard({ color: 0x78350f, roughness: 0.35 })
+  );
+  bottleBody.position.y = 0.11;
+  const nozzle = new THREE.Mesh(
+    new THREE.ConeGeometry(0.03, 0.08, 10),
+    matStandard({ color: 0xD93829 })
+  );
+  nozzle.position.y = 0.25;
+  sauceBottle.add(bottleBody, nozzle);
+  sauceBottle.position.set(0.66, yBase, -0.2);
+  bottleBody.userData = { type: 'sauce_bottle' };
+  activeStationRoot.add(sauceBottle);
+  interactiveTargets.push(bottleBody);
+  stationMeshes.sauceBottle = sauceBottle;
+
+  const boatTray = new THREE.Mesh(
+    new THREE.BoxGeometry(0.36, 0.04, 0.22),
+    matStandard({ color: 0xe7c697, roughness: 0.75 })
+  );
+  boatTray.position.set(0.68, yBase + 0.02, 0.16);
+  boatTray.userData = { type: 'serving_plate' };
+  activeStationRoot.add(boatTray);
+  interactiveTargets.push(boatTray);
+  stationMeshes.servingPlate = boatTray;
+
+  if (isMenuPreview) {
+    stationMeshes.takoSlots.forEach(s => {
+      s.ball.material.map = TEX.goldenCrust;
+      s.ball.material.color.setHex(0xffffff);
+    });
+  }
+}
+
+function setupYakisobaStation3D() {
+  clearStation3D();
+  const yBase = 1.05;
+
+  const teppanMat = gameState.upgrades.steel_teppan
+    ? matStandard({ color: 0x94a3b8, metalness: 0.7, roughness: 0.25 })
+    : matStandard({ map: TEX.castIron, metalness: 0.5, roughness: 0.42 });
+
+  const teppan = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.07, 0.6), teppanMat);
+  teppan.position.set(0, yBase + 0.035, -0.05);
+  teppan.receiveShadow = true;
+  teppan.userData = { type: 'teppan_pan' };
+  activeStationRoot.add(teppan);
+  interactiveTargets.push(teppan);
+  stationMeshes.teppan = teppan;
+
+  const foodPile = new THREE.Group();
+  foodPile.position.set(0, yBase + 0.08, -0.05);
+
+  const noodleMound = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.24, 0.28, 0.09, 16),
+    matStandard({ map: TEX.noodleTex, color: 0xfde047, roughness: 0.65 })
+  );
+  noodleMound.position.y = 0.045;
+  noodleMound.visible = false;
+  foodPile.add(noodleMound);
+
+  const veggiesGroup = new THREE.Group();
+  for (let i = 0; i < 12; i++) {
+    const veg = new THREE.Mesh(
+      new THREE.BoxGeometry(0.055, 0.025, 0.04),
+      matStandard({ color: i % 2 === 0 ? 0x4ade80 : 0xfb923c })
+    );
+    const a = (i / 12) * Math.PI * 2;
+    const r = 0.08 + (i % 3) * 0.055;
+    veg.position.set(Math.cos(a) * r, 0.095, Math.sin(a) * r);
+    veg.rotation.y = a;
+    veggiesGroup.add(veg);
+  }
+  veggiesGroup.visible = false;
+  foodPile.add(veggiesGroup);
+
+  activeStationRoot.add(foodPile);
+  stationMeshes.foodPile = foodPile;
+  stationMeshes.noodleMound = noodleMound;
+  stationMeshes.veggiesGroup = veggiesGroup;
+
+  const noodleBowl = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.14, 0.09, 0.1, 14),
+    matStandard({ color: 0xfde047, map: TEX.noodleTex })
+  );
+  noodleBowl.position.set(-0.68, yBase + 0.05, 0.14);
+  noodleBowl.userData = { type: 'noodle_bowl' };
+  activeStationRoot.add(noodleBowl);
+  interactiveTargets.push(noodleBowl);
+  stationMeshes.noodleBowl = noodleBowl;
+
+  const veggieBowl = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.14, 0.09, 0.1, 14),
+    matStandard({ color: 0x4ade80 })
+  );
+  veggieBowl.position.set(-0.68, yBase + 0.05, -0.22);
+  veggieBowl.userData = { type: 'veggie_bowl' };
+  activeStationRoot.add(veggieBowl);
+  interactiveTargets.push(veggieBowl);
+  stationMeshes.veggieBowl = veggieBowl;
+
+  const sauceBottle = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.065, 0.065, 0.24, 12),
+    matStandard({ color: 0x451a03, roughness: 0.3 })
+  );
+  sauceBottle.position.set(0.68, yBase + 0.12, -0.2);
+  sauceBottle.userData = { type: 'sauce_bottle' };
+  activeStationRoot.add(sauceBottle);
+  interactiveTargets.push(sauceBottle);
+  stationMeshes.sauceBottle = sauceBottle;
+
+  const plate = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.22, 0.17, 0.03, 18),
+    matStandard({ color: 0xFFF8EE, roughness: 0.35 })
+  );
+  plate.position.set(0.68, yBase + 0.015, 0.16);
+  plate.userData = { type: 'serving_plate' };
+  activeStationRoot.add(plate);
+  interactiveTargets.push(plate);
+  stationMeshes.servingPlate = plate;
+}
+
+function setupTaiyakiStation3D() {
+  clearStation3D();
+  const yBase = 1.05;
+
+  const ironMat = gameState.upgrades.cast_taiyaki
+    ? matStandard({ color: 0x52525b, metalness: 0.65, roughness: 0.3 })
+    : matStandard({ map: TEX.castIron, metalness: 0.45, roughness: 0.5 });
+
+  const pressGroup = new THREE.Group();
+  pressGroup.position.set(0, yBase + 0.09, -0.05);
+
+  const bottomPlate = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.07, 0.48), ironMat);
+  bottomPlate.position.y = -0.035;
+  bottomPlate.userData = { type: 'taiyaki_mold' };
+  pressGroup.add(bottomPlate);
+  interactiveTargets.push(bottomPlate);
+
+  const fishBatter = new THREE.Mesh(
+    new THREE.SphereGeometry(0.18, 14, 10),
+    matStandard({ color: 0xfef08a, roughness: 0.6 })
+  );
+  fishBatter.scale.set(1.45, 0.28, 0.88);
+  fishBatter.position.y = 0.01;
+  fishBatter.visible = false;
+  pressGroup.add(fishBatter);
+
+  const ankoMound = new THREE.Mesh(
+    new THREE.SphereGeometry(0.1, 10, 8),
+    matStandard({ color: 0x581828, roughness: 0.5 })
+  );
+  ankoMound.scale.set(1.3, 0.4, 0.8);
+  ankoMound.position.y = 0.035;
+  ankoMound.visible = false;
+  pressGroup.add(ankoMound);
+
+  const finishedFish = new THREE.Group();
+  const fishBody = new THREE.Mesh(
+    new THREE.SphereGeometry(0.19, 16, 12),
+    matStandard({ map: TEX.goldenCrust, roughness: 0.5 })
+  );
+  fishBody.scale.set(1.45, 0.42, 0.9);
+  const fishTail = new THREE.Mesh(
+    new THREE.ConeGeometry(0.13, 0.18, 4),
+    matStandard({ map: TEX.goldenCrust, roughness: 0.5 })
+  );
+  fishTail.rotation.z = Math.PI / 2;
+  fishTail.position.set(-0.26, 0, 0);
+  finishedFish.add(fishBody, fishTail);
+  finishedFish.position.y = 0.04;
+  finishedFish.visible = false;
+  finishedFish.userData = { type: 'finished_taiyaki' };
+  pressGroup.add(finishedFish);
+  interactiveTargets.push(finishedFish);
+
+  const lidPivot = new THREE.Group();
+  lidPivot.position.set(0, 0.01, -0.22);
+  const topPlate = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.07, 0.48), ironMat);
+  topPlate.position.set(0, 0.035, 0.22);
+  topPlate.userData = { type: 'taiyaki_lid' };
+  const handle = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.025, 0.025, 0.28, 8),
+    matStandard({ color: 0x78350f })
+  );
+  handle.rotation.x = Math.PI / 2;
+  handle.position.set(0, 0.035, 0.56);
+  lidPivot.add(topPlate, handle);
+  lidPivot.rotation.x = -Math.PI * 0.45;
+  pressGroup.add(lidPivot);
+  interactiveTargets.push(topPlate);
+
+  activeStationRoot.add(pressGroup);
+  stationMeshes.pressGroup = pressGroup;
+  stationMeshes.lidPivot = lidPivot;
+  stationMeshes.fishBatter = fishBatter;
+  stationMeshes.ankoMound = ankoMound;
+  stationMeshes.finishedFish = finishedFish;
+
+  const batterPitcher = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.11, 0.09, 0.22, 14),
+    matStandard({ color: 0xFFF8EE })
+  );
+  batterPitcher.position.set(-0.68, yBase + 0.11, 0.14);
+  batterPitcher.userData = { type: 'tai_ladle' };
+  activeStationRoot.add(batterPitcher);
+  interactiveTargets.push(batterPitcher);
+  stationMeshes.taiLadle = batterPitcher;
+
+  const ankoBowl = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.13, 0.09, 0.1, 14),
+    matStandard({ color: 0x581828 })
+  );
+  ankoBowl.position.set(-0.68, yBase + 0.05, -0.2);
+  ankoBowl.userData = { type: 'anko_bowl' };
+  activeStationRoot.add(ankoBowl);
+  interactiveTargets.push(ankoBowl);
+  stationMeshes.ankoBowl = ankoBowl;
+
+  const sleeve = new THREE.Mesh(
+    new THREE.BoxGeometry(0.34, 0.03, 0.24),
+    matStandard({ color: 0xFFF8EE })
+  );
+  sleeve.position.set(0.68, yBase + 0.015, 0.14);
+  sleeve.userData = { type: 'serving_plate' };
+  activeStationRoot.add(sleeve);
+  interactiveTargets.push(sleeve);
+  stationMeshes.servingPlate = sleeve;
+}
+
+// ----------------------------------------------------------------------------
+// 8. INTERACTION & GAME FLOW
+// ----------------------------------------------------------------------------
+function bindPointerEvents(canvas) {
+  const onDown = (clientX, clientY) => {
+    updatePointerCoords(clientX, clientY);
+    isPointerDown = true;
+    dragStartNDC.copy(pointerNDC);
+    lastPointerNDC.copy(pointerNDC);
+
+    if (gameState.mode !== 'playing') return;
+
+    raycaster.setFromCamera(pointerNDC, camera);
+    const hits = raycaster.intersectObjects(interactiveTargets, false);
+    if (hits.length > 0) {
+      const hitObj = hits[0].object;
+      const type = hitObj.userData.type;
+      handle3DObjectDown(type, hitObj.userData);
+    } else {
+      if (gameState.activeDish === 'yakisoba' && gameState.yaki.step === 4) {
+        draggedPropType = 'pan_swipe';
+      } else if (gameState.activeDish === 'taiyaki' && gameState.tai.step === 4) {
+        draggedPropType = 'mold_swipe';
+      }
+    }
+  };
+
+  const onMove = (clientX, clientY) => {
+    updatePointerCoords(clientX, clientY);
+    if (!isPointerDown || gameState.mode !== 'playing') return;
+
+    const deltaX = pointerNDC.x - lastPointerNDC.x;
+    const deltaY = pointerNDC.y - lastPointerNDC.y;
+    const distMoved = Math.hypot(deltaX, deltaY);
+
+    handle3DDragOrSwipe(deltaX, deltaY, distMoved);
+    lastPointerNDC.copy(pointerNDC);
+  };
+
+  const onUp = () => {
+    if (isPointerDown && gameState.mode === 'playing') {
+      const totalDy = pointerNDC.y - dragStartNDC.y;
+      const totalDx = pointerNDC.x - dragStartNDC.x;
+
+      if (gameState.activeDish === 'yakisoba' && gameState.yaki.step === 5 && totalDy > 0.12) {
+        performYakisobaToss();
+      }
+      if (gameState.activeDish === 'taiyaki' && gameState.tai.step === 3 && totalDy < -0.1) {
+        closeTaiyakiMold();
+      }
+      if (gameState.activeDish === 'taiyaki' && gameState.tai.step === 4 && Math.abs(totalDx) > 0.14) {
+        flipTaiyakiMold();
+      }
+    }
+    isPointerDown = false;
+    draggedPropType = null;
+    resetDraggedPropPositions();
+  };
+
+  canvas.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+  window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+  window.addEventListener('mouseup', onUp);
+
+  canvas.addEventListener('touchstart', e => {
+    if (e.touches.length > 0) onDown(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  window.addEventListener('touchmove', e => {
+    if (e.touches.length > 0) onMove(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  window.addEventListener('touchend', onUp);
+}
+
+function updatePointerCoords(clientX, clientY) {
+  pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+  pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+
+  raycaster.setFromCamera(pointerNDC, camera);
+  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.18);
+  const target = new THREE.Vector3();
+  if (raycaster.ray.intersectPlane(plane, target)) {
+    target.x = THREE.MathUtils.clamp(target.x, -0.95, 0.95);
+    target.z = THREE.MathUtils.clamp(target.z, -0.55, 0.55);
+    pointerWorldOnCounter.copy(target);
+  }
+}
+
+function handle3DObjectDown(type, data) {
+  const dish = gameState.activeDish;
+  if (dish === 'takoyaki') {
+    const s = gameState.tako.step;
+    if (s === 1 && type === 'batter_pitcher') {
+      draggedPropType = 'batter_pitcher';
+      sound.playSFX('tap');
+    } else if (s === 2 && (type === 'octopus_bowl' || type === 'tako_slot')) {
+      if (type === 'tako_slot') addOctopusToSlot(data.index);
+      else draggedPropType = 'octopus_bowl';
+    } else if (s === 3 && type === 'tako_slot') {
+      flipTakoyakiSlot(data.index);
+    } else if (s === 4 && type === 'sauce_bottle') {
+      draggedPropType = 'sauce_bottle';
+      sound.playSFX('tap');
+    } else if (s === 5 && (type === 'tako_slot' || type === 'serving_plate')) {
+      plateTakoyakiAndServe();
+    }
+  } else if (dish === 'yakisoba') {
+    const s = gameState.yaki.step;
+    if (s === 1 && type === 'noodle_bowl') {
+      draggedPropType = 'noodle_bowl';
+      sound.playSFX('tap');
+    } else if (s === 2 && type === 'veggie_bowl') {
+      draggedPropType = 'veggie_bowl';
+      sound.playSFX('tap');
+    } else if (s === 3 && type === 'sauce_bottle') {
+      draggedPropType = 'sauce_bottle';
+      sound.playSFX('tap');
+    } else if (s === 4 && type === 'teppan_pan') {
+      draggedPropType = 'pan_swipe';
+    } else if (s === 5 && type === 'teppan_pan') {
+      performYakisobaToss();
+    } else if (s === 6 && (type === 'teppan_pan' || type === 'serving_plate')) {
+      plateYakisobaAndServe();
+    }
+  } else if (dish === 'taiyaki') {
+    const s = gameState.tai.step;
+    if (s === 1 && type === 'tai_ladle') {
+      draggedPropType = 'tai_ladle';
+      sound.playSFX('tap');
+    } else if (s === 2 && (type === 'anko_bowl' || type === 'taiyaki_mold')) {
+      if (type === 'taiyaki_mold') addAnkoToTaiyaki();
+      else draggedPropType = 'anko_bowl';
+    } else if (s === 3 && (type === 'taiyaki_lid' || type === 'taiyaki_mold')) {
+      closeTaiyakiMold();
+    } else if (s === 4 && (type === 'taiyaki_lid' || type === 'taiyaki_mold')) {
+      draggedPropType = 'mold_swipe';
+    } else if (s === 5 && (type === 'taiyaki_lid' || type === 'taiyaki_mold')) {
+      openTaiyakiMold();
+    } else if (s === 6 && (type === 'finished_taiyaki' || type === 'serving_plate')) {
+      plateTaiyakiAndServe();
+    }
+  }
+}
+
+function handle3DDragOrSwipe(deltaX, deltaY, distMoved) {
+  const dish = gameState.activeDish;
+  if (dish === 'takoyaki') {
+    if (draggedPropType === 'batter_pitcher' && stationMeshes.batterPitcher) {
+      stationMeshes.batterPitcher.position.set(pointerWorldOnCounter.x, 1.32, pointerWorldOnCounter.z);
+      stationMeshes.batterPitcher.rotation.z = -0.55;
+      gameState.tako.slots.forEach((slot, idx) => {
+        if (!slot.hasBatter) {
+          const slotPos = stationMeshes.takoSlots[idx].cavity.position;
+          if (Math.hypot(pointerWorldOnCounter.x - slotPos.x, pointerWorldOnCounter.z - slotPos.z) < 0.16) {
+            fillTakoyakiBatterSlot(idx);
+          }
+        }
+      });
+    } else if (draggedPropType === 'octopus_bowl') {
+      gameState.tako.slots.forEach((slot, idx) => {
+        if (!slot.hasOctopus) {
+          const slotPos = stationMeshes.takoSlots[idx].cavity.position;
+          if (Math.hypot(pointerWorldOnCounter.x - slotPos.x, pointerWorldOnCounter.z - slotPos.z) < 0.16) {
+            addOctopusToSlot(idx);
+          }
+        }
+      });
+    } else if (gameState.tako.step === 3 && distMoved > 0.025) {
+      gameState.tako.slots.forEach((slot, idx) => {
+        if (slot.flips < 2 && slot.cook >= 0.65) {
+          const slotPos = stationMeshes.takoSlots[idx].cavity.position;
+          if (Math.hypot(pointerWorldOnCounter.x - slotPos.x, pointerWorldOnCounter.z - slotPos.z) < 0.15) {
+            flipTakoyakiSlot(idx);
+          }
+        }
+      });
+    } else if (draggedPropType === 'sauce_bottle' && stationMeshes.sauceBottle) {
+      stationMeshes.sauceBottle.position.set(pointerWorldOnCounter.x, 1.35, pointerWorldOnCounter.z);
+      stationMeshes.sauceBottle.rotation.z = 2.6;
+      gameState.tako.slots.forEach((slot, idx) => {
+        if (!slot.hasSauce) {
+          const slotPos = stationMeshes.takoSlots[idx].cavity.position;
+          if (Math.hypot(pointerWorldOnCounter.x - slotPos.x, pointerWorldOnCounter.z - slotPos.z) < 0.16) {
+            drizzleTakoyakiSlot(idx);
+          }
+        }
+      });
+    }
+  } else if (dish === 'yakisoba') {
+    if (draggedPropType === 'noodle_bowl' && stationMeshes.noodleBowl) {
+      stationMeshes.noodleBowl.position.set(pointerWorldOnCounter.x, 1.25, pointerWorldOnCounter.z);
+      if (Math.hypot(pointerWorldOnCounter.x, pointerWorldOnCounter.z + 0.05) < 0.34) {
+        dropNoodlesIntoPan();
+      }
+    } else if (draggedPropType === 'veggie_bowl' && stationMeshes.veggieBowl) {
+      stationMeshes.veggieBowl.position.set(pointerWorldOnCounter.x, 1.25, pointerWorldOnCounter.z);
+      if (Math.hypot(pointerWorldOnCounter.x, pointerWorldOnCounter.z + 0.05) < 0.34) {
+        dropVeggiesIntoPan();
+      }
+    } else if (draggedPropType === 'sauce_bottle' && stationMeshes.sauceBottle) {
+      stationMeshes.sauceBottle.position.set(pointerWorldOnCounter.x, 1.35, pointerWorldOnCounter.z);
+      stationMeshes.sauceBottle.rotation.z = 2.6;
+      if (Math.hypot(pointerWorldOnCounter.x, pointerWorldOnCounter.z + 0.05) < 0.34) {
+        pourYakisobaSauce();
+      }
+    } else if (gameState.yaki.step === 4 && distMoved > 0.015) {
+      const speedMult = gameState.upgrades.steel_teppan ? 1.45 : 1.1;
+      gameState.yaki.stirProgress = Math.min(1.0, gameState.yaki.stirProgress + distMoved * 0.65 * speedMult);
+      if (stationMeshes.foodPile) {
+        stationMeshes.foodPile.rotation.y += deltaX * 6;
+        stationMeshes.foodPile.position.y = 1.14 + Math.abs(Math.sin(gameState.yaki.stirProgress * 28)) * 0.04;
+      }
+      if (Math.random() < 0.25) {
+        spawnSteam(0, 1.2, -0.05, 0xffffff, 1);
+        sound.playSFX('sizzle');
+      }
+      if (gameState.yaki.stirProgress >= 1.0) {
+        advanceYakisobaToToss();
+      }
+    }
+  } else if (dish === 'taiyaki') {
+    if (draggedPropType === 'tai_ladle' && stationMeshes.taiLadle) {
+      stationMeshes.taiLadle.position.set(pointerWorldOnCounter.x, 1.3, pointerWorldOnCounter.z);
+      stationMeshes.taiLadle.rotation.z = -0.5;
+      if (Math.hypot(pointerWorldOnCounter.x, pointerWorldOnCounter.z + 0.05) < 0.28) {
+        pourTaiyakiBatter();
+      }
+    } else if (draggedPropType === 'anko_bowl' && stationMeshes.ankoBowl) {
+      stationMeshes.ankoBowl.position.set(pointerWorldOnCounter.x, 1.25, pointerWorldOnCounter.z);
+      if (Math.hypot(pointerWorldOnCounter.x, pointerWorldOnCounter.z + 0.05) < 0.28) {
+        addAnkoToTaiyaki();
+      }
+    }
+  }
+}
+
+function resetDraggedPropPositions() {
+  const yBase = 1.05;
+  if (stationMeshes.batterPitcher) {
+    stationMeshes.batterPitcher.position.set(-0.66, yBase, 0.12);
+    stationMeshes.batterPitcher.rotation.z = 0;
+  }
+  if (stationMeshes.sauceBottle) {
+    stationMeshes.sauceBottle.position.set(0.66, yBase + (gameState.activeDish === 'yakisoba' ? 0.12 : 0), -0.2);
+    stationMeshes.sauceBottle.rotation.z = 0;
+  }
+  if (stationMeshes.noodleBowl) stationMeshes.noodleBowl.position.set(-0.68, yBase + 0.05, 0.14);
+  if (stationMeshes.veggieBowl) stationMeshes.veggieBowl.position.set(-0.68, yBase + 0.05, -0.22);
+  if (stationMeshes.taiLadle) {
+    stationMeshes.taiLadle.position.set(-0.68, yBase + 0.11, 0.14);
+    stationMeshes.taiLadle.rotation.z = 0;
+  }
+  if (stationMeshes.ankoBowl) stationMeshes.ankoBowl.position.set(-0.68, yBase + 0.05, -0.2);
+}
+
+function triggerContextualFallback() {
+  const dish = gameState.activeDish;
+  if (dish === 'takoyaki') {
+    const s = gameState.tako.step;
+    if (s === 1) gameState.tako.slots.forEach((_, i) => fillTakoyakiBatterSlot(i));
+    else if (s === 2) gameState.tako.slots.forEach((_, i) => addOctopusToSlot(i));
+    else if (s === 3) {
+      let flippedAny = false;
+      gameState.tako.slots.forEach((slot, i) => {
+        if (slot.flips < 2 && slot.cook >= 0.65) {
+          flipTakoyakiSlot(i);
+          flippedAny = true;
+        }
+      });
+      if (!flippedAny) {
+        gameState.tako.slots.forEach(slot => { if (slot.flips < 2) slot.cook = Math.min(1, slot.cook + 0.25); });
+        sound.playSFX('tap');
+      }
+    } else if (s === 4) gameState.tako.slots.forEach((_, i) => drizzleTakoyakiSlot(i));
+    else if (s === 5) plateTakoyakiAndServe();
+  } else if (dish === 'yakisoba') {
+    const s = gameState.yaki.step;
+    if (s === 1) dropNoodlesIntoPan();
+    else if (s === 2) dropVeggiesIntoPan();
+    else if (s === 3) pourYakisobaSauce();
+    else if (s === 4) {
+      gameState.yaki.stirProgress = Math.min(1.0, gameState.yaki.stirProgress + 0.35);
+      if (stationMeshes.foodPile) stationMeshes.foodPile.rotation.y += 1.4;
+      sound.playSFX('flip');
+      spawnSteam(0, 1.2, -0.05, 0xffffff, 3);
+      if (gameState.yaki.stirProgress >= 1.0) advanceYakisobaToToss();
+    } else if (s === 5) performYakisobaToss();
+    else if (s === 6) plateYakisobaAndServe();
+  } else if (dish === 'taiyaki') {
+    const s = gameState.tai.step;
+    if (s === 1) pourTaiyakiBatter();
+    else if (s === 2) addAnkoToTaiyaki();
+    else if (s === 3) closeTaiyakiMold();
+    else if (s === 4) flipTaiyakiMold();
+    else if (s === 5) openTaiyakiMold();
+    else if (s === 6) plateTaiyakiAndServe();
+  }
+}
+
+// --- RECIPE STEP METHODS ---
+function fillTakoyakiBatterSlot(idx) {
+  const slot = gameState.tako.slots[idx];
+  if (slot.hasBatter) return;
+  slot.hasBatter = true;
+  const m = stationMeshes.takoSlots[idx];
+  m.ball.visible = true;
+  m.ball.scale.set(1.05, 0.45, 1.05);
+  m.ball.material.color.setHex(0xfef9c3);
+  handActionBounce = 1;
+  sound.playSFX('pour');
+  spawnSteam(m.cavity.position.x, 1.16, m.cavity.position.z, 0xfef9c3, 2);
+
+  if (gameState.tako.slots.every(s => s.hasBatter)) {
+    gameState.tako.step = 2;
+    resetDraggedPropPositions();
+    updateContextualUI();
+  }
+}
+
+function addOctopusToSlot(idx) {
+  const slot = gameState.tako.slots[idx];
+  if (!slot.hasBatter || slot.hasOctopus) return;
+  slot.hasOctopus = true;
+  const m = stationMeshes.takoSlots[idx];
+  m.octo.visible = true;
+  handActionBounce = 1;
+  sound.playSFX('tap');
+
+  if (gameState.tako.slots.every(s => s.hasOctopus)) {
+    gameState.tako.step = 3;
+    resetDraggedPropPositions();
+    updateContextualUI();
+  }
+}
+
+function flipTakoyakiSlot(idx) {
+  const slot = gameState.tako.slots[idx];
+  if (slot.flips >= 2) return;
+  if (slot.cook < 0.65) {
+    sound.playSFX('fail');
+    return;
+  }
+  if (slot.cook >= 0.72 && slot.cook <= 0.96) {
+    gameState.qualityScore = Math.min(100, gameState.qualityScore + 2);
+  } else {
+    gameState.qualityScore = Math.max(40, gameState.qualityScore - 4);
+  }
+
+  slot.flips += 1;
+  slot.cook = 0;
+  const m = stationMeshes.takoSlots[idx];
+  m.octo.visible = false;
+  m.ball.scale.set(1, 1, 1);
+
+  if (slot.flips === 1) {
+    m.ball.material.color.setHex(0xfbbf24);
+  } else {
+    m.ball.material.map = TEX.goldenCrust;
+    m.ball.material.color.setHex(0xffffff);
+    m.ball.material.needsUpdate = true;
+  }
+
+  handActionBounce = 1;
+  sound.playSFX('flip');
+  spawnSteam(m.cavity.position.x, 1.2, m.cavity.position.z, 0xffffff, 3);
+
+  if (gameState.tako.slots.every(s => s.flips >= 2)) {
+    gameState.tako.step = 4;
+    updateContextualUI();
+  }
+}
+
+function drizzleTakoyakiSlot(idx) {
+  const slot = gameState.tako.slots[idx];
+  if (slot.hasSauce) return;
+  slot.hasSauce = true;
+  const m = stationMeshes.takoSlots[idx];
+  m.sauceCap.visible = true;
+  handActionBounce = 1;
+  sound.playSFX('pour');
+
+  if (gameState.tako.slots.every(s => s.hasSauce)) {
+    gameState.tako.step = 5;
+    resetDraggedPropPositions();
+    updateContextualUI();
+  }
+}
+
+function plateTakoyakiAndServe() {
+  if (gameState.tako.step !== 5) return;
+  stationMeshes.takoSlots.forEach((m, i) => {
+    const ox = ((i % 3) - 1) * 0.09;
+    const oz = (i < 3 ? -0.04 : 0.04);
+    m.ball.position.set(0.68 + ox, 1.12, 0.16 + oz);
+    m.sauceCap.position.set(0.68 + ox, 1.15, 0.16 + oz);
+  });
+  completeAndServeCurrentOrder();
+}
+
+function dropNoodlesIntoPan() {
+  if (gameState.yaki.step !== 1) return;
+  stationMeshes.noodleMound.visible = true;
+  gameState.yaki.step = 2;
+  resetDraggedPropPositions();
+  handActionBounce = 1;
+  sound.playSFX('pour');
+  spawnSteam(0, 1.18, -0.05, 0xffffff, 4);
+  updateContextualUI();
+}
+
+function dropVeggiesIntoPan() {
+  if (gameState.yaki.step !== 2) return;
+  stationMeshes.veggiesGroup.visible = true;
+  gameState.yaki.step = 3;
+  resetDraggedPropPositions();
+  handActionBounce = 1;
+  sound.playSFX('tap');
+  updateContextualUI();
+}
+
+function pourYakisobaSauce() {
+  if (gameState.yaki.step !== 3) return;
+  stationMeshes.noodleMound.material.color.setHex(0xb45309);
+  gameState.yaki.step = 4;
+  gameState.yaki.stirProgress = 0;
+  resetDraggedPropPositions();
+  handActionBounce = 1;
+  sound.playSFX('pour');
+  spawnSteam(0, 1.2, -0.05, 0xfde68a, 5);
+  updateContextualUI();
+}
+
+function advanceYakisobaToToss() {
+  gameState.yaki.step = 5;
+  gameState.yaki.tossPhase = 0.1;
+  updateContextualUI();
+}
+
+function performYakisobaToss() {
+  if (gameState.yaki.step !== 5) return;
+  const halfZone = gameState.upgrades.steel_teppan ? 0.24 : 0.17;
+  const hitGold = Math.abs(gameState.yaki.tossPhase - 0.5) <= halfZone;
+  if (hitGold) {
+    gameState.qualityScore = Math.min(100, gameState.qualityScore + 12);
+  } else {
+    gameState.qualityScore = Math.max(55, gameState.qualityScore - 15);
+  }
+
+  gameState.yaki.tossAnimating = 1.0;
+  gameState.yaki.step = 6;
+  handActionBounce = 1;
+  sound.playSFX('whoosh');
+  spawnSteam(0, 1.35, -0.05, 0xffffff, 7);
+  updateContextualUI();
+}
+
+function plateYakisobaAndServe() {
+  if (gameState.yaki.step !== 6) return;
+  if (stationMeshes.foodPile) {
+    stationMeshes.foodPile.position.set(0.68, 1.09, 0.16);
+  }
+  completeAndServeCurrentOrder();
+}
+
+function pourTaiyakiBatter() {
+  if (gameState.tai.step !== 1) return;
+  stationMeshes.fishBatter.visible = true;
+  gameState.tai.step = 2;
+  resetDraggedPropPositions();
+  handActionBounce = 1;
+  sound.playSFX('pour');
+  updateContextualUI();
+}
+
+function addAnkoToTaiyaki() {
+  if (gameState.tai.step !== 2) return;
+  stationMeshes.ankoMound.visible = true;
+  gameState.tai.step = 3;
+  resetDraggedPropPositions();
+  handActionBounce = 1;
+  sound.playSFX('tap');
+  updateContextualUI();
+}
+
+function closeTaiyakiMold() {
+  if (gameState.tai.step !== 3) return;
+  gameState.tai.lidClosed = true;
+  gameState.tai.step = 4;
+  handActionBounce = 1;
+  sound.playSFX('flip');
+  spawnSteam(0, 1.18, -0.05, 0xffffff, 4);
+  updateContextualUI();
+}
+
+function flipTaiyakiMold() {
+  if (gameState.tai.step !== 4) return;
+  gameState.tai.flipped = true;
+  gameState.tai.flipAnim = 1.0;
+  gameState.tai.bakeTimer = 0.08;
+  gameState.tai.step = 5;
+  handActionBounce = 1;
+  sound.playSFX('whoosh');
+  updateContextualUI();
+}
+
+function openTaiyakiMold() {
+  if (gameState.tai.step !== 5) return;
+  const halfZone = gameState.upgrades.cast_taiyaki ? 0.25 : 0.18;
+  const hitGold = Math.abs(gameState.tai.bakeTimer - 0.5) <= halfZone;
+  if (hitGold) {
+    gameState.qualityScore = Math.min(100, gameState.qualityScore + 12);
+  } else {
+    gameState.qualityScore = Math.max(55, gameState.qualityScore - 15);
+  }
+
+  gameState.tai.lidClosed = false;
+  stationMeshes.fishBatter.visible = false;
+  stationMeshes.ankoMound.visible = false;
+  stationMeshes.finishedFish.visible = true;
+  gameState.tai.step = 6;
+  handActionBounce = 1;
+  sound.playSFX('flip');
+  spawnSteam(0, 1.24, -0.05, 0xfde68a, 6);
+  updateContextualUI();
+}
+
+function plateTaiyakiAndServe() {
+  if (gameState.tai.step !== 6) return;
+  if (stationMeshes.finishedFish) {
+    stationMeshes.finishedFish.position.set(0.68, 0.06, 0.21);
+  }
+  completeAndServeCurrentOrder();
+}
+
+// ----------------------------------------------------------------------------
+// 9. GAME FLOW & BREAK TIME SYSTEM (Update 01)
+// ----------------------------------------------------------------------------
+function startGame() {
+  sound.playSFX('tap');
+  sound.startBackgroundMusic();
+
+  document.getElementById('main-menu').classList.add('hidden');
+  const hud = document.getElementById('gameplay-hud');
+  hud.classList.remove('hidden');
+  hud.classList.add('flex');
+  document.getElementById('btn-exit-menu').classList.remove('hidden');
+
+  startBreakTime();
+}
+
+function exitToMainMenu() {
+  closeModal('settings-modal');
+  gameState.mode = 'menu';
+  sound.setSizzleActive(false);
+  document.getElementById('gameplay-hud').classList.add('hidden');
+  document.getElementById('gameplay-hud').classList.remove('flex');
+  document.getElementById('main-menu').classList.remove('hidden');
+  document.getElementById('btn-exit-menu').classList.add('hidden');
+  setupTakoyakiStation3D(true);
+}
+
+function startBreakTime() {
+  gameState.mode = 'break_time';
+  gameState.breakTimer = 9.0; // 9 seconds peaceful break between orders
+  if (customerCharacterGroup) customerCharacterGroup.visible = false;
+  sound.setSizzleActive(false);
+  updateOrderHUD();
+}
+
+function spawnNextCustomerOrder(forcedDishId = null) {
+  if (customerCharacterGroup) customerCharacterGroup.visible = true;
+  const unlocked = RECIPES.filter(r => r.unlocked);
+  const chosen = forcedDishId
+    ? unlocked.find(r => r.id === forcedDishId) || unlocked[0]
+    : unlocked[Math.floor(Math.random() * unlocked.length)];
+
+  gameState.activeDish = chosen.id;
+  gameState.orderQty = 1;
+  gameState.maxPatience = gameState.upgrades.neko ? 78 : 65;
+  gameState.patience = gameState.maxPatience;
+  gameState.qualityScore = 100;
+
+  const yukataColors = [0x263859, 0x991b1b, 0x065f46, 0x6b21a8, 0xb45309];
+  const hairColors = [0x1c141d, 0x451a03, 0x312e81, 0x713f12];
+  customerCharacterGroup.children[0].material.color.setHex(yukataColors[Math.floor(Math.random() * yukataColors.length)]);
+  customerCharacterGroup.children[3].material.color.setHex(hairColors[Math.floor(Math.random() * hairColors.length)]);
+
+  resetDishState(chosen.id);
+
+  gameState.mode = 'customer_greet';
+  gameState.greetTimer = 1.65;
+  sound.playSFX('tap');
+
+  updateOrderHUD();
+  updateContextualUI();
+}
+
+function resetDishState(dishId) {
+  if (dishId === 'takoyaki') {
+    gameState.tako.step = 1;
+    gameState.tako.slots.forEach(s => {
+      s.hasBatter = false; s.hasOctopus = false; s.cook = 0; s.flips = 0; s.hasSauce = false;
+    });
+    setupTakoyakiStation3D(false);
+  } else if (dishId === 'yakisoba') {
+    gameState.yaki.step = 1;
+    gameState.yaki.stirProgress = 0;
+    gameState.yaki.tossPhase = 0;
+    gameState.yaki.tossAnimating = 0;
+    setupYakisobaStation3D();
+  } else if (dishId === 'taiyaki') {
+    gameState.tai.step = 1;
+    gameState.tai.flipped = false;
+    gameState.tai.flipAnim = 0;
+    gameState.tai.lidClosed = false;
+    gameState.tai.bakeTimer = 0;
+    setupTaiyakiStation3D();
+  }
+}
+
+function resetCurrentDish() {
+  sound.playSFX('tap');
+  gameState.qualityScore = Math.max(60, gameState.qualityScore - 10);
+  resetDishState(gameState.activeDish);
+  updateContextualUI();
+  showToast(t('toast_reset'));
+}
+
+function completeAndServeCurrentOrder() {
+  // If there is no active customer order, prevent serving to avoid exploit
+  if (gameState.mode !== 'playing' || !customerCharacterGroup.visible) {
+    showToast(t('toast_reset'));
+    return;
+  }
+
+  gameState.mode = 'serving_anim';
+  gameState.serveTimer = 1.45;
+  sound.setSizzleActive(false);
+  sound.playSFX('bell');
+
+  const patiencePct = gameState.patience / gameState.maxPatience;
+  const finalScore = gameState.qualityScore * 0.8 + patiencePct * 20;
+
+  let tier = 'GOOD';
+  let mult = 1.0;
+  if (finalScore >= 86) { tier = 'PERFECT'; mult = 1.45; }
+  else if (finalScore >= 70) { tier = 'GREAT'; mult = 1.2; }
+  else if (finalScore >= 42) { tier = 'GOOD'; mult = 1.0; }
+  else { tier = 'FAILED'; mult = 0.5; }
+
+  const recipe = RECIPES.find(r => r.id === gameState.activeDish);
+  let coinsEarned = Math.round(recipe.baseCoins * mult);
+  if (gameState.upgrades.lanterns) coinsEarned = Math.round(coinsEarned * 1.15);
+  if (gameState.upgrades.bamboo && (tier === 'PERFECT' || tier === 'GREAT')) coinsEarned += 15;
+
+  gameState.coins += coinsEarned;
+  gameState.ordersCompleted += 1;
+
+  showQualityBanner(tier);
+  showToast(t('toast_earned').replace('{coins}', coinsEarned));
+  updateOrderHUD();
+}
+
+function showQualityBanner(tier) {
+  const container = document.getElementById('quality-stamp-container');
+  const colorMap = {
+    PERFECT: 'from-yellow-200 via-amber-400 to-orange-500 border-yellow-100',
+    GREAT:   'from-emerald-300 via-teal-400 to-cyan-500 border-emerald-100',
+    GOOD:    'from-amber-200 via-amber-300 to-amber-500 border-white',
+    FAILED:  'from-rose-400 via-red-500 to-red-700 border-rose-200'
+  };
+  const el = document.createElement('div');
+  el.className = `fixed top-1/3 left-1/2 quality-pop px-6 py-3 rounded-3xl bg-gradient-to-b ${colorMap[tier]} border-2 shadow-2xl text-stone-950 font-display text-2xl sm:text-4xl font-bold tracking-wide whitespace-nowrap`;
+  el.textContent = t(`qual_${tier}`);
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 1700);
+}
+
+function updateOrderHUD() {
+  document.getElementById('hud-coins').textContent = gameState.coins;
+  const orderCard = document.getElementById('hud-order-card');
+
+  if (gameState.mode === 'break_time') {
+    const secLeft = Math.ceil(gameState.breakTimer);
+    orderCard.innerHTML = `
+      <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/30 border border-amber-400/40 flex items-center justify-center text-xl sm:text-2xl shrink-0">
+        🏮
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-1">
+          <span class="font-display text-xs sm:text-sm font-bold text-[#ffd166] truncate">${t('break_title')}</span>
+          <span class="text-[11px] font-extrabold text-[#F5B841] shrink-0">${secLeft}s</span>
+        </div>
+        <div class="text-[11px] text-[#FFF8EE]/80 truncate">${t('break_desc').replace('{sec}', secLeft)}</div>
+      </div>
+    `;
+    return;
+  }
+
+  const recipe = RECIPES.find(r => r.id === gameState.activeDish);
+  if (!recipe) return;
+  orderCard.innerHTML = `
+    <div id="hud-order-icon" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#D93829]/30 border border-[#F5B841]/40 flex items-center justify-center text-xl sm:text-2xl shrink-0">
+      ${recipe.icon}
+    </div>
+    <div class="flex-1 min-w-0">
+      <div class="flex items-center justify-between gap-1">
+        <span id="hud-order-title" class="font-display text-xs sm:text-sm font-bold text-[#FFF8EE] truncate">${recipe.name} ×${gameState.orderQty}</span>
+        <span id="hud-order-reward" class="text-[11px] font-extrabold text-[#F5B841] shrink-0">+${recipe.baseCoins}🪙</span>
+      </div>
+      <div class="w-full h-2 bg-black/50 rounded-full overflow-hidden mt-1 border border-white/10">
+        <div id="hud-patience-bar" class="h-full bg-emerald-400 transition-all duration-150" style="width: 100%"></div>
+      </div>
+    </div>
+  `;
+}
+
+function updateContextualUI() {
+  const dish = gameState.activeDish;
+  let stepNum = 1, maxSteps = 5, textKey = '', btnKey = '', showTiming = false;
+
+  if (dish === 'takoyaki') {
+    stepNum = gameState.tako.step;
+    maxSteps = 5;
+    textKey = `tako_${stepNum}`;
+    btnKey = `tako_btn_${stepNum}`;
+  } else if (dish === 'yakisoba') {
+    stepNum = gameState.yaki.step;
+    maxSteps = 6;
+    textKey = `yaki_${stepNum}`;
+    btnKey = `yaki_btn_${stepNum}`;
+    showTiming = (stepNum === 5);
+  } else if (dish === 'taiyaki') {
+    stepNum = gameState.tai.step;
+    maxSteps = 6;
+    textKey = `tai_${stepNum}`;
+    btnKey = `tai_btn_${stepNum}`;
+    showTiming = (stepNum === 5);
+  }
+
+  document.getElementById('step-badge').textContent = `${stepNum}/${maxSteps}`;
+  document.getElementById('step-instruction').textContent = t(textKey);
+  document.getElementById('fallback-action-btn').textContent = t(btnKey);
+
+  const timingOverlay = document.getElementById('timing-bar-overlay');
+  if (showTiming) {
+    timingOverlay.classList.remove('hidden');
+    document.getElementById('timing-bar-label').textContent = t('timing_zone_label');
+    const isUpgraded = (dish === 'yakisoba' && gameState.upgrades.steel_teppan) ||
+                       (dish === 'taiyaki' && gameState.upgrades.cast_taiyaki);
+    const widthPct = isUpgraded ? 48 : 34;
+    const sweet = document.getElementById('timing-sweet-zone');
+    sweet.style.left = `${50 - widthPct / 2}%`;
+    sweet.style.width = `${widthPct}%`;
+  } else {
+    timingOverlay.classList.add('hidden');
+  }
+}
+
+// ----------------------------------------------------------------------------
+// 10. MODALS
+// ----------------------------------------------------------------------------
+function openUpgradeModal() {
+  sound.playSFX('tap');
+  renderUpgradesModal();
+  openModal('upgrades-modal');
+}
+
+function renderUpgradesModal() {
+  document.getElementById('upg-coins-display').textContent = gameState.coins;
+  const list = document.getElementById('upgrades-list');
+  list.innerHTML = UPGRADES.map(u => {
+    const owned = gameState.upgrades[u.id];
+    const canAfford = gameState.coins >= u.cost;
+    return `
+      <div class="matsuri-card p-3.5 rounded-2xl flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-black/35 flex items-center justify-center text-2xl shrink-0">${u.icon}</div>
+          <div class="min-w-0">
+            <div class="font-display font-bold text-sm sm:text-base text-[#FFF8EE] truncate">${t(u.nameKey)}</div>
+            <div class="text-xs text-[#FFF8EE]/75 leading-snug">${t(u.descKey)}</div>
+          </div>
+        </div>
+        ${owned
+          ? `<span class="px-3 py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold shrink-0">✓ ${t('btn_installed')}</span>`
+          : `<button onclick="buyUpgrade('${u.id}')" ${canAfford ? '' : 'disabled'} class="btn-gold px-3.5 py-2 rounded-xl text-xs font-extrabold shrink-0">
+              ${t('btn_buy')} • ${u.cost}🪙
+            </button>`
+        }
+      </div>
+    `;
+  }).join('');
+}
+
+function buyUpgrade(id) {
+  const item = UPGRADES.find(u => u.id === id);
+  if (!item || gameState.upgrades[id]) return;
+  if (gameState.coins < item.cost) {
+    sound.playSFX('fail');
+    showToast(t('toast_no_coins'));
+    return;
+  }
+  gameState.coins -= item.cost;
+  gameState.upgrades[id] = true;
+  sound.playSFX('bell');
+  syncDecorationVisibility();
+  updateOrderHUD();
+  renderUpgradesModal();
+  showToast(t('toast_upgraded'));
+  if (gameState.mode === 'playing') {
+    resetDishState(gameState.activeDish);
+    updateContextualUI();
+  }
+}
+
+function renderRecipesModal() {
+  const list = document.getElementById('recipes-list');
+  list.innerHTML = RECIPES.map(r => `
+    <div class="matsuri-card p-3.5 rounded-2xl flex items-center justify-between gap-3 ${r.unlocked ? '' : 'opacity-65'}">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-12 h-12 rounded-2xl bg-black/35 flex items-center justify-center text-2xl shrink-0">${r.icon}</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-display font-bold text-base text-[#FFF8EE]">${r.name}</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${r.unlocked ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/40' : 'bg-amber-500/20 text-[#ffd166] border border-[#F5B841]/40'}">
+              ${r.unlocked ? t('badge_unlocked') : t('badge_upcoming')}
+            </span>
+          </div>
+          <p class="text-xs text-[#FFF8EE]/80 mt-0.5 leading-snug">${t(r.descKey)}</p>
+        </div>
+      </div>
+      ${r.unlocked
+        ? `<button onclick="practiceRecipe('${r.id}')" class="btn-gold px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">
+            ${t('btn_practice')}
+          </button>`
+        : `<span class="font-display font-bold text-[#F5B841] text-sm shrink-0">${r.baseCoins}🪙</span>`
+      }
+    </div>
+  `).join('');
+}
+
+function practiceRecipe(dishId) {
+  closeModal('recipes-modal');
+  if (gameState.mode === 'menu') startGame();
+  spawnNextCustomerOrder(dishId);
+}
+
+function openModal(id) {
+  sound.playSFX('tap');
+  if (id === 'recipes-modal') renderRecipesModal();
+  const el = document.getElementById(id);
+  if (el) {
+    el.classList.remove('hidden');
+    el.classList.add('flex');
+  }
+}
+
+function closeModal(id) {
+  sound.playSFX('tap');
+  const el = document.getElementById(id);
+  if (el) {
+    el.classList.add('hidden');
+    el.classList.remove('flex');
+  }
+}
+
+function showToast(msg) {
+  const stack = document.getElementById('toast-stack');
+  const el = document.createElement('div');
+  el.className = 'matsuri-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold text-[#ffd166] pop-in shadow-xl text-center';
+  el.textContent = msg;
+  stack.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 0.25s ease';
+    setTimeout(() => el.remove(), 260);
+  }, 2000);
+}
+
+// ----------------------------------------------------------------------------
+// 11. WORLD HUD LAYER (Projected Slot Rings & Break Time Speech)
+// ----------------------------------------------------------------------------
+function renderWorldOverlay() {
+  const layer = document.getElementById('world-hud-layer');
+  let html = '';
+
+  if (gameState.mode === 'break_time') {
+    const centerPos = new THREE.Vector3(0, 1.35, -2.2).project(camera);
+    const sx = (centerPos.x * 0.5 + 0.5) * window.innerWidth;
+    const sy = (-centerPos.y * 0.5 + 0.5) * window.innerHeight;
+    const secLeft = Math.ceil(gameState.breakTimer);
+    html += `
+      <div style="left:${sx}px; top:${sy}px;" class="absolute -translate-x-1/2 -translate-y-1/2 px-5 py-3 rounded-2xl bg-[#262038]/90 text-[#FFF8EE] border-2 border-[#F5B841]/70 shadow-2xl font-display font-bold text-sm sm:text-base text-center pop-in backdrop-blur-md">
+        <div class="text-[#ffd166]">🏮 ${t('break_title')} 🏮</div>
+        <div class="text-xs font-semibold text-[#FFF8EE]/90 mt-0.5">${t('break_desc').replace('{sec}', secLeft)}</div>
+      </div>
+    `;
+  } else if ((gameState.mode === 'customer_greet' || gameState.mode === 'serving_anim') && customerCharacterGroup) {
+    const headPos = new THREE.Vector3(0, 1.85, -1.45).project(camera);
+    const sx = (headPos.x * 0.5 + 0.5) * window.innerWidth;
+    const sy = (-headPos.y * 0.5 + 0.5) * window.innerHeight;
+    const recipe = RECIPES.find(r => r.id === gameState.activeDish);
+    const msg = gameState.mode === 'serving_anim'
+      ? '💖 Oishii! Arigatou!'
+      : `${recipe.icon} ${t('cust_greeting').replace('{dish}', recipe.name)}`;
+
+    html += `
+      <div style="left:${sx}px; top:${sy}px;" class="absolute -translate-x-1/2 -translate-y-full px-4 py-2 rounded-2xl bg-[#FFF8EE] text-[#2b1608] border-2 border-[#D93829] shadow-2xl font-display font-bold text-xs sm:text-sm whitespace-nowrap pop-in">
+        ${msg}
+      </div>
+    `;
+  }
+
+  if (gameState.mode === 'playing' && gameState.activeDish === 'takoyaki' && gameState.tako.step === 3 && stationMeshes.takoSlots) {
+    gameState.tako.slots.forEach((slot, idx) => {
+      if (slot.flips >= 2) return;
+      const worldPos = stationMeshes.takoSlots[idx].cavity.position.clone();
+      worldPos.y += 0.14;
+      worldPos.project(camera);
+      const sx = (worldPos.x * 0.5 + 0.5) * window.innerWidth;
+      const sy = (-worldPos.y * 0.5 + 0.5) * window.innerHeight;
+      const ready = slot.cook >= 0.65;
+      const pct = Math.min(100, Math.round(slot.cook * 100));
+
+      html += `
+        <div style="left:${sx}px; top:${sy}px;" class="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+          <span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold shadow ${ready ? 'bg-[#F5B841] text-[#2b1608] animate-bounce' : 'bg-black/75 text-white'}">
+            ${ready ? '↻' : `${pct}%`}
+          </span>
+        </div>
+      `;
+    });
+  }
+
+  if (gameState.mode === 'playing' && gameState.activeDish === 'yakisoba' && gameState.yaki.step === 4) {
+    const panPos = new THREE.Vector3(0, 1.32, -0.05).project(camera);
+    const sx = (panPos.x * 0.5 + 0.5) * window.innerWidth;
+    const sy = (-panPos.y * 0.5 + 0.5) * window.innerHeight;
+    const pct = Math.round(gameState.yaki.stirProgress * 100);
+    html += `
+      <div style="left:${sx}px; top:${sy}px;" class="absolute -translate-x-1/2 -translate-y-full w-32 bg-black/75 p-1 rounded-full border border-[#F5B841]/60">
+        <div class="h-2 rounded-full bg-gradient-to-r from-amber-500 to-yellow-300" style="width:${pct}%"></div>
+      </div>
+    `;
+  }
+
+  layer.innerHTML = html;
+}
+
+// ----------------------------------------------------------------------------
+// 12. ANIMATION LOOP
+// ----------------------------------------------------------------------------
+function animate() {
+  requestAnimationFrame(animate);
+
+  const dt = Math.min(clock.getDelta(), 0.1);
+  const elapsed = clock.elapsedTime;
+  const isPortrait = window.innerHeight > window.innerWidth;
+
+  swayingLanterns.forEach(item => {
+    item.mesh.rotation.z = Math.sin(elapsed * 1.7 + item.phase) * 0.08;
+    item.mesh.rotation.x = Math.cos(elapsed * 1.3 + item.phase) * 0.05;
+  });
+  if (decorNekoGroup && decorNekoGroup.visible) {
+    decorNekoGroup.children[2].rotation.x = Math.sin(elapsed * 5) * 0.35;
+  }
+
+  bgVisitors.forEach(v => {
+    v.mesh.position.x += v.dir * v.speed * dt;
+    v.mesh.position.y = Math.abs(Math.sin(elapsed * 7 + v.speed)) * 0.05;
+    if (v.mesh.position.x > 7.5) v.dir = -1;
+    if (v.mesh.position.x < -7.5) v.dir = 1;
+  });
+
+  cityVehicles.forEach(car => {
+    car.mesh.position.x += car.speed * dt;
+    if (car.mesh.position.x > car.maxX) car.mesh.position.x = car.minX;
+    if (car.mesh.position.x < car.minX) car.mesh.position.x = car.maxX;
+  });
+
+  if (Math.random() < 0.04) {
+    const rWin = buildingWindows[Math.floor(Math.random() * buildingWindows.length)];
+    if (rWin) {
+      const lit = Math.random() > 0.3;
+      rWin.material.color.setHex(lit ? 0xffdf88 : 0x111118);
+      rWin.material.emissive.setHex(lit ? 0xffb74d : 0x000000);
+      rWin.material.emissiveIntensity = lit ? 0.75 : 0;
+    }
+  }
+
+  for (let i = steamPuffs.length - 1; i >= 0; i--) {
+    const p = steamPuffs[i];
+    p.life -= dt;
+    p.mesh.position.y += p.vy * dt;
+    p.mesh.position.x += p.vx * dt;
+    p.mesh.scale.addScalar(dt * 0.5);
+    p.mesh.material.opacity = Math.max(0, p.life * 0.7);
+    if (p.life <= 0) {
+      scene.remove(p.mesh);
+      steamPuffs.splice(i, 1);
+    }
+  }
+
+  if (handActionBounce > 0) handActionBounce = Math.max(0, handActionBounce - dt * 3.5);
+  const bounceY = Math.sin(handActionBounce * Math.PI) * 0.08;
+
+  if (rightHandGroup && leftHandGroup) {
+    const targetRightX = THREE.MathUtils.clamp(pointerWorldOnCounter.x + 0.14, -0.55, 0.85);
+    const targetRightZ = THREE.MathUtils.clamp(pointerWorldOnCounter.z + 0.22, -0.15, 0.58);
+    rightHandGroup.position.x = THREE.MathUtils.lerp(rightHandGroup.position.x, targetRightX, dt * 12);
+    rightHandGroup.position.z = THREE.MathUtils.lerp(rightHandGroup.position.z, targetRightZ, dt * 12);
+    rightHandGroup.position.y = 1.24 + Math.sin(elapsed * 2.5) * 0.012 - bounceY;
+    rightHandGroup.rotation.z = -pointerWorldOnCounter.x * 0.25;
+
+    leftHandGroup.position.y = 1.22 + Math.cos(elapsed * 2.2) * 0.012;
+    leftHandGroup.position.x = THREE.MathUtils.lerp(leftHandGroup.position.x, -0.52 + pointerWorldOnCounter.x * 0.12, dt * 5);
+  }
+
+  let targetPos = CAM_COOKING.pos.clone();
+  let targetLook = CAM_COOKING.look.clone();
+
+  if (gameState.mode === 'menu') {
+    targetPos.set(Math.sin(elapsed * 0.4) * 0.22, isPortrait ? 2.15 : 1.98, isPortrait ? 1.65 : 1.42);
+    targetLook.set(0, 1.06, -0.25);
+  } else if (gameState.mode === 'break_time') {
+    targetPos.copy(CAM_BREAK.pos);
+    targetLook.copy(CAM_BREAK.look);
+    if (isPortrait) targetPos.z += 0.3;
+  } else if (gameState.mode === 'customer_greet' || gameState.mode === 'serving_anim') {
+    targetPos.copy(CAM_CUSTOMER.pos);
+    targetLook.copy(CAM_CUSTOMER.look);
+    if (isPortrait) targetPos.z += 0.35;
+  } else {
+    if (isPortrait) {
+      targetPos.set(0, 2.55, 1.58);
+      targetLook.set(0, 0.94, -0.14);
+    }
+  }
+
+  curCamPos.lerp(targetPos, dt * 4.5);
+  curCamLook.lerp(targetLook, dt * 4.5);
+  camera.position.copy(curCamPos);
+  camera.lookAt(curCamLook);
+
+  if (gameState.mode === 'menu') {
+    if (Math.random() < 0.06) spawnSteam((Math.random() - 0.5) * 0.4, 1.2, -0.06, 0xffffff, 1);
+  } else if (gameState.mode === 'break_time') {
+    gameState.breakTimer -= dt;
+    updateOrderHUD();
+    if (gameState.breakTimer <= 0) {
+      spawnNextCustomerOrder();
+    }
+    if (Math.random() < 0.04) spawnSteam((Math.random() - 0.5) * 0.6, 1.2, -0.8, 0xffffff, 1);
+  } else if (gameState.mode === 'customer_greet') {
+    customerCharacterGroup.position.y = Math.abs(Math.sin(elapsed * 9)) * 0.05;
+    gameState.greetTimer -= dt;
+    if (gameState.greetTimer <= 0) {
+      customerCharacterGroup.position.y = 0;
+      gameState.mode = 'playing';
+    }
+  } else if (gameState.mode === 'serving_anim') {
+    customerCharacterGroup.position.y = Math.abs(Math.sin(elapsed * 14)) * 0.14;
+    gameState.serveTimer -= dt;
+    if (gameState.serveTimer <= 0) {
+      customerCharacterGroup.position.y = 0;
+      startBreakTime(); // Transition into relaxing break time after serving!
+    }
+  } else if (gameState.mode === 'playing') {
+    gameState.patience = Math.max(0, gameState.patience - dt);
+    const pct = (gameState.patience / gameState.maxPatience) * 100;
+    const pBar = document.getElementById('hud-patience-bar');
+    if (pBar) {
+      pBar.style.width = `${pct}%`;
+      pBar.className = `h-full transition-all duration-150 ${pct > 50 ? 'bg-emerald-400' : pct > 25 ? 'bg-amber-400' : 'bg-rose-500'}`;
+    }
+
+    if (gameState.activeDish === 'takoyaki') {
+      const cookingActive = gameState.tako.step === 3;
+      sound.setSizzleActive(cookingActive);
+      if (cookingActive) {
+        const cookRate = gameState.upgrades.copper_pan ? 0.28 : 0.21;
+        gameState.tako.slots.forEach((slot, idx) => {
+          if (slot.flips < 2) {
+            slot.cook = Math.min(1.0, slot.cook + dt * cookRate);
+            const m = stationMeshes.takoSlots[idx];
+            if (slot.cook >= 0.65 && m) {
+              m.ball.position.y = 1.145 + Math.sin(elapsed * 22 + idx) * 0.005;
+            }
+          }
+        });
+        if (Math.random() < 0.08) spawnSteam((Math.random() - 0.5) * 0.4, 1.18, -0.06, 0xffffff, 1);
+      }
+    } else if (gameState.activeDish === 'yakisoba') {
+      const s = gameState.yaki.step;
+      sound.setSizzleActive(s === 4 || s === 5);
+      if (s === 5) {
+        const speed = gameState.upgrades.steel_teppan ? 1.1 : 1.38;
+        gameState.yaki.tossPhase = (Math.sin(elapsed * speed * Math.PI) + 1) * 0.5;
+        const needle = document.getElementById('timing-needle');
+        if (needle) needle.style.left = `${gameState.yaki.tossPhase * 100}%`;
+      }
+      if (gameState.yaki.tossAnimating > 0 && stationMeshes.foodPile) {
+        gameState.yaki.tossAnimating = Math.max(0, gameState.yaki.tossAnimating - dt * 2.4);
+        const arc = Math.sin(gameState.yaki.tossAnimating * Math.PI);
+        stationMeshes.foodPile.position.y = 1.13 + arc * 0.45;
+        stationMeshes.foodPile.rotation.x = arc * Math.PI * 2;
+      }
+    } else if (gameState.activeDish === 'taiyaki') {
+      const s = gameState.tai.step;
+      sound.setSizzleActive(s === 4 || s === 5);
+      if (stationMeshes.lidPivot) {
+        const targetRot = gameState.tai.lidClosed ? 0 : -Math.PI * 0.45;
+        stationMeshes.lidPivot.rotation.x = THREE.MathUtils.lerp(stationMeshes.lidPivot.rotation.x, targetRot, dt * 10);
+      }
+      if (gameState.tai.flipAnim > 0 && stationMeshes.pressGroup) {
+        gameState.tai.flipAnim = Math.max(0, gameState.tai.flipAnim - dt * 2.8);
+        stationMeshes.pressGroup.position.y = 1.14 + Math.sin(gameState.tai.flipAnim * Math.PI) * 0.28;
+        stationMeshes.pressGroup.rotation.z = (1 - gameState.tai.flipAnim) * Math.PI;
+      }
+      if (s === 5) {
+        const speed = gameState.upgrades.cast_taiyaki ? 0.34 : 0.44;
+        gameState.tai.bakeTimer = Math.min(1.0, gameState.tai.bakeTimer + dt * speed);
+        const needle = document.getElementById('timing-needle');
+        if (needle) needle.style.left = `${gameState.tai.bakeTimer * 100}%`;
+        if (Math.random() < 0.08) spawnSteam(0, 1.2, -0.05, 0xffffff, 1);
+      }
+    }
+  }
+
+  renderWorldOverlay();
+  renderer.render(scene, camera);
+}
+
+function onResize() {
+  if (!camera || !renderer) return;
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+window.onload = function () {
+  init3D();
+  setLanguage('IDN');
+  animate();
+};
+</script>
+</body>
+</html>
